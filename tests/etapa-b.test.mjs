@@ -129,8 +129,9 @@ test('perfis e sessões reais no PostgreSQL descartável', { skip: !process.env.
             await expect(200, student, 'POST', path + '/finish')
             await expect(409, student, 'POST', path + '/executions', { activityId: activity.id, values: execution, status: 'COMPLETED' })
             const stored = await db.sessionActivity.findFirstOrThrow({ where: { sessionId: session.id } })
-            assert.deepEqual(stored.prescribed, values)
-            assert.deepEqual(stored.execution.values, execution)
+            assert.deepEqual(stored.prescribed?.values ?? stored.prescribed, values)
+            const { descansoSegundos: _targetRest, ...manual } = execution
+            assert.deepEqual(stored.execution.values, manual)
             assert.equal(stored.execution.comment, 'Registro local')
             assert.equal(stored.execution.series?.length, count)
             assert.equal(stored.timeTracking.activeStartedAt, undefined)

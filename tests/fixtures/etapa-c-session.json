@@ -1,0 +1,276 @@
+[
+  {
+    "id": "sessao-1",
+    "programId": "programa-1",
+    "programVersion": 1,
+    "programName": "Treino demonstrativo 1",
+    "modalityId": "d1b10e90-8d5c-4ad3-9d68-000000000001",
+    "sessionPauseIntervals": [
+      {
+        "startedAt": "2026-11-30T16:24:03.983Z",
+        "endedAt": "2026-11-30T16:24:03.989Z"
+      }
+    ],
+    "startedAt": "2026-11-30T16:24:03.892Z",
+    "pausedDurationMs": 6,
+    "finishedAt": "2026-11-30T16:24:04.014Z",
+    "status": "COMPLETED",
+    "activities": [
+      {
+        "activityId": "a7101d90-8d5c-4ad3-9d68-000000000001",
+        "order": 1,
+        "status": "COMPLETED",
+        "nome": "Agachamento livre",
+        "timeTracking": {
+          "restTimeMs": 32,
+          "pauseTimeMs": 11,
+          "activeTimeMs": 51,
+          "restIntervals": [
+            {
+              "startedAt": "2026-11-30T16:24:03.958Z",
+              "endedAt": "2026-11-30T16:24:03.983Z"
+            },
+            {
+              "startedAt": "2026-11-30T16:24:03.989Z",
+              "endedAt": "2026-11-30T16:24:03.996Z"
+            }
+          ],
+          "pauseIntervals": [
+            {
+              "startedAt": "2026-11-30T16:24:03.922Z",
+              "endedAt": "2026-11-30T16:24:03.933Z"
+            }
+          ],
+          "activeIntervals": [
+            {
+              "startedAt": "2026-11-30T16:24:03.906Z",
+              "endedAt": "2026-11-30T16:24:03.922Z"
+            },
+            {
+              "startedAt": "2026-11-30T16:24:03.933Z",
+              "endedAt": "2026-11-30T16:24:03.958Z"
+            },
+            {
+              "startedAt": "2026-11-30T16:24:03.996Z",
+              "endedAt": "2026-11-30T16:24:04.006Z"
+            }
+          ]
+        },
+        "prescribed": {
+          "series": 2,
+          "cargaKg": 0,
+          "repeticoes": 5,
+          "descansoSegundos": 0
+        },
+        "fieldSnapshot": [
+          {
+            "max": 100,
+            "min": 1,
+            "tipo": "inteiro",
+            "chave": "series",
+            "unidade": "series",
+            "obrigatorio": true
+          },
+          {
+            "max": 1000,
+            "min": 1,
+            "tipo": "inteiro",
+            "chave": "repeticoes",
+            "unidade": "repeticoes",
+            "obrigatorio": true
+          },
+          {
+            "max": 1000,
+            "min": 0,
+            "tipo": "decimal",
+            "chave": "cargaKg",
+            "unidade": "kg",
+            "obrigatorio": false
+          },
+          {
+            "max": 86400,
+            "min": 0,
+            "tipo": "duracao",
+            "chave": "descansoSegundos",
+            "unidade": "s",
+            "obrigatorio": false
+          }
+        ],
+        "execution": {
+          "series": [
+            {
+              "number": 1,
+              "restMs": 32,
+              "status": "COMPLETED",
+              "values": {
+                "cargaKg": 0,
+                "repeticoes": 8
+              },
+              "pauseMs": 11,
+              "startedAt": "2026-11-30T16:24:03.906Z",
+              "updatedAt": "2026-11-30T16:24:03.970Z",
+              "durationMs": 41,
+              "executedAt": "2026-11-30T16:24:03.958Z",
+              "restEndedAt": "2026-11-30T16:24:03.996Z",
+              "restRecommendedSeconds": 0
+            },
+            {
+              "number": 2,
+              "status": "COMPLETED",
+              "values": {
+                "cargaKg": 0,
+                "repeticoes": 5
+              },
+              "pauseMs": 0,
+              "startedAt": "2026-11-30T16:24:03.996Z",
+              "durationMs": 10,
+              "executedAt": "2026-11-30T16:24:04.006Z",
+              "restRecommendedSeconds": 0
+            }
+          ],
+          "values": {
+            "cargaKg": 0,
+            "repeticoes": 5
+          },
+          "executedAt": "2026-11-30T16:24:04.006Z"
+        },
+        "timing": {
+          "activityId": "a7101d90-8d5c-4ad3-9d68-000000000001",
+          "unitKind": "series",
+          "plannedUnits": 2,
+          "performedUnits": 2,
+          "startedAt": "2026-11-30T16:24:03.906Z",
+          "endedAt": "2026-11-30T16:24:04.006Z",
+          "observedMs": 100,
+          "activeMs": 51,
+          "pauseMs": 11,
+          "restMs": 32,
+          "coverage": "intervals"
+        }
+      }
+    ],
+    "timing": {
+      "plannedActivities": 1,
+      "completedActivities": 1,
+      "coverage": "intervals",
+      "elapsedMs": 122,
+      "generalPauseMs": 6,
+      "sessionActiveMs": 116,
+      "distribution": {
+        "generalPauseMs": 6,
+        "activeMs": 51,
+        "activityPauseMs": 11,
+        "restMs": 32,
+        "transitionMs": 0,
+        "unclassifiedMs": 22
+      }
+    }
+  },
+  {
+    "id": "sessao-2",
+    "programId": "programa-2",
+    "programVersion": 1,
+    "programName": "Treino demonstrativo 2",
+    "modalityId": "d1b10e90-8d5c-4ad3-9d68-000000000006",
+    "sessionPauseIntervals": [],
+    "startedAt": "2026-11-30T16:24:14.386Z",
+    "finishedAt": "2026-11-30T16:24:15.738Z",
+    "status": "COMPLETED",
+    "activities": [
+      {
+        "activityId": "a7101d90-8d5c-4ad3-9d68-000000000011",
+        "order": 1,
+        "status": "COMPLETED",
+        "nome": "Nado crawl",
+        "timeTracking": {
+          "restTimeMs": 0,
+          "pauseTimeMs": 0,
+          "activeTimeMs": 915,
+          "restIntervals": [],
+          "pauseIntervals": [],
+          "activeIntervals": [
+            {
+              "startedAt": "2026-11-30T16:24:14.620Z",
+              "endedAt": "2026-11-30T16:24:15.535Z"
+            }
+          ]
+        },
+        "prescribed": {
+          "distanciaMetros": 25.5
+        },
+        "fieldSnapshot": [
+          {
+            "max": 100000,
+            "min": 0.01,
+            "tipo": "decimal",
+            "chave": "distanciaMetros",
+            "unidade": "m",
+            "obrigatorio": true
+          },
+          {
+            "max": 10000,
+            "min": 1,
+            "tipo": "inteiro",
+            "chave": "quantidade",
+            "unidade": "unidades",
+            "obrigatorio": false
+          },
+          {
+            "max": 86400,
+            "min": 0,
+            "tipo": "duracao",
+            "chave": "descansoSegundos",
+            "unidade": "s",
+            "obrigatorio": false
+          }
+        ],
+        "execution": {
+          "unit": {
+            "number": 1,
+            "status": "COMPLETED",
+            "values": {
+              "distanciaMetros": 22.5
+            },
+            "pauseMs": 0,
+            "startedAt": "2026-11-30T16:24:14.620Z",
+            "durationMs": 915,
+            "executedAt": "2026-11-30T16:24:15.535Z"
+          },
+          "values": {
+            "distanciaMetros": 22.5
+          },
+          "executedAt": "2026-11-30T16:24:15.535Z"
+        },
+        "timing": {
+          "activityId": "a7101d90-8d5c-4ad3-9d68-000000000011",
+          "unitKind": "continuous",
+          "plannedUnits": 1,
+          "performedUnits": 1,
+          "startedAt": "2026-11-30T16:24:14.620Z",
+          "endedAt": "2026-11-30T16:24:15.535Z",
+          "observedMs": 915,
+          "activeMs": 915,
+          "pauseMs": 0,
+          "restMs": 0,
+          "coverage": "intervals"
+        }
+      }
+    ],
+    "timing": {
+      "plannedActivities": 1,
+      "completedActivities": 1,
+      "coverage": "intervals",
+      "elapsedMs": 1352,
+      "generalPauseMs": 0,
+      "sessionActiveMs": 1352,
+      "distribution": {
+        "generalPauseMs": 0,
+        "activeMs": 915,
+        "activityPauseMs": 0,
+        "restMs": 0,
+        "transitionMs": 0,
+        "unclassifiedMs": 437
+      }
+    }
+  }
+]

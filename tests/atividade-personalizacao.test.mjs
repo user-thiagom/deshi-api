@@ -194,7 +194,10 @@ test('histórico mantém os snapshots e só consulta o catálogo para registros 
         service.getSessionResult('s', 'p'), service.getStudentSessions('a'), service.getProfessionalStudentSessions('a', 'p'),
     ])
     for (const row of [result, studentHistory, professionalHistory]) {
-        assert.deepEqual(row.activities[0], snapshot)
+        const { timing, ...preserved } = row.activities[0]
+        assert.deepEqual(preserved, snapshot)
+        assert.equal(timing.coverage, 'unavailable')
+        assert.equal(row.activities[1].metadataSource, 'catalog')
         assert.equal(row.activities[1].nome, 'Nome atual')
         assert.equal(row.activities[1].midiaUrl, 'https://fixture.test/demo.mp4')
     }
