@@ -143,11 +143,12 @@ export class PrismaAtividadeRepository implements PersonalizacaoAtividadeReposit
     await db.activity.create({ data })
   }
   async estaEmUso(activityId: string): Promise<boolean> {
-    const [programa, sessao] = await Promise.all([
+    const [programa, sessao, modelo] = await Promise.all([
       db.programActivity.findFirst({ where: { activityId }, select: { activityId: true } }),
-      db.sessionActivity.findFirst({ where: { activityId }, select: { activityId: true } })
+      db.sessionActivity.findFirst({ where: { activityId }, select: { activityId: true } }),
+      db.workoutTemplateActivity.findFirst({ where: { activityId, template: { archivedAt: null } }, select: { activityId: true } })
     ])
-    return Boolean(programa || sessao)
+    return Boolean(programa || sessao || modelo)
   }
   async atualizar(a: Atividade): Promise<boolean> {
     const result = await db.activity.updateMany({ where: { id: a.id, origin: 'PERSONALIZADA', professionalId: a.profissionalId }, data: { name: a.nome, description: a.descricao ?? null, mediaUrl: a.midiaUrl ?? null, muscleGroup: a.grupoMuscular ?? null, modalityId: a.modalidadeId } })

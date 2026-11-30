@@ -1,7 +1,5 @@
 import { UserRepository } from '../users/repositories/user.repository.js'
-import { ConfiguracaoError } from '../configuracoes-atividades/configuracoes-atividades.errors.js'
-import { definirCamposSchema } from '../configuracoes-atividades/configuracoes-atividades.schema.js'
-import { METRICAS } from '../configuracoes-atividades/configuracoes-atividades.types.js'
+import { validateActivityPrescription } from '../configuracoes-atividades/validate-prescription.js'
 import {
     ProgramAccessDeniedError,
     InvalidProgramDataError,
@@ -19,10 +17,6 @@ export interface ProgramWithProfessional {
     professional: { id: string; name: string } | null
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
 export class ProgramService {
     constructor(
         private readonly programRepository: ProgramRepository,
@@ -30,48 +24,12 @@ export class ProgramService {
         private readonly userRepository: Pick<UserRepository, 'findById'>
     ) { }
 
-    private async validatePrescribedValues(
-        activityId: string,
-        prescribed: Record<string, number> | undefined
-    ): Promise<void> {
+    private async validatePrescribedValues(activityId: string, prescribed: Record<string, number>): Promise<void> {
         if (!this.catalogRepository.findActivityFields) {
             throw new Error('Validação dos campos da atividade indisponível.')
         }
-
         const definition = await this.catalogRepository.findActivityFields(activityId)
-        if (!definition || definition.atividadeId !== activityId) {
-            throw new ConfiguracaoError(
-                409,
-                `Defina os campos da atividade '${activityId}' antes de prescrevê-la.`
-            )
-        }
-
-        const { campos } = definirCamposSchema.parse({ campos: definition.campos })
-        const values: unknown = prescribed ?? {}
-        if (!isRecord(values)) {
-            throw new ConfiguracaoError(400, 'Valores prescritos inválidos.')
-        }
-
-        for (const [key, value] of Object.entries(values)) {
-            const field = campos.find((item) => item.chave === key)
-            if (!field || !Object.hasOwn(METRICAS, key)) {
-                throw new ConfiguracaoError(400, `Parâmetro não permitido: ${key}.`)
-            }
-            if (typeof value !== 'number' || !Number.isFinite(value) ||
-                (field.tipo !== 'decimal' && !Number.isSafeInteger(value))) {
-                throw new ConfiguracaoError(400, `Tipo inválido: ${key}.`)
-            }
-            if (value < (field.min ?? METRICAS[field.chave].min) ||
-                (field.max !== undefined && value > field.max)) {
-                throw new ConfiguracaoError(400, `Valor fora dos limites: ${key}.`)
-            }
-        }
-
-        for (const field of campos) {
-            if (field.obrigatorio && !Object.hasOwn(values, field.chave)) {
-                throw new ConfiguracaoError(400, `Parâmetro obrigatório: ${field.chave}.`)
-            }
-        }
+        validateActivityPrescription(activityId, definition, prescribed)
     }
 
     private async validateProgramData(

@@ -9,6 +9,7 @@ import { atividadeRoutes } from './modules/atividades/atividades.routes.js'
 import { configuracaoAtividadeRoutes } from './modules/configuracoes-atividades/configuracoes-atividades.routes.js'
 import { vinculoRoutes } from './modules/vinculos/vinculos.routes.js'
 import { conviteRoutes } from './modules/vinculos/convite.routes.js'
+import { workoutTemplateRoutes } from './modules/workout-templates/workout-template.routes.js'
 import { programRoutes } from './modules/programs/program.routes.js'
 import { professionalHomeRoutes } from './modules/professional-home/professional-home.routes.js'
 import { prisma } from './shared/database/prisma.js'
@@ -67,6 +68,7 @@ server.register(modalidadeRoutes)
 server.register(atividadeRoutes)
 server.register(configuracaoAtividadeRoutes)
 server.register(programRoutes)
+server.register(workoutTemplateRoutes)
 server.register(vinculoRoutes)
 server.register(conviteRoutes)
 server.register(professionalHomeRoutes)

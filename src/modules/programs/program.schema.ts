@@ -7,7 +7,7 @@ function isMetricKey(key: string): key is ChaveMetrica {
     return Object.hasOwn(METRICAS, key)
 }
 
-const prescribedValuesSchema = criarConfiguracaoSchema.shape.valores
+export const prescribedValuesSchema = criarConfiguracaoSchema.shape.valores
     .superRefine((values, context) => {
         for (const [key, value] of Object.entries(values)) {
             if (!Number.isFinite(value)) {

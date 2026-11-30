@@ -75,6 +75,7 @@ model User {
   customActivities       Activity[]              @relation("ActivityOwner")
   activityConfigurations ActivityConfiguration[]
   programsAsProfessional Program[]               @relation("ProgramProfessional")
+  workoutTemplates       WorkoutTemplate[]
   programsAsStudent      Program[]               @relation("ProgramStudent")
   sessionsAsProfessional WorkoutSession[]        @relation("SessionProfessional")
   sessionsAsStudent      WorkoutSession[]        @relation("SessionStudent")
@@ -98,6 +99,7 @@ model Modality {
   activities             Activity[]
   professionalSelections ProfessionalModality[]
   programs               Program[]
+  workoutTemplates       WorkoutTemplate[]
 }
 
 model ProfessionalModality {
@@ -154,6 +156,7 @@ model Activity {
   fieldDefinition   ActivityFieldDefinition?
   configurations    ActivityConfiguration[]
   programActivities ProgramActivity[]
+  templateActivities WorkoutTemplateActivity[]
   sessionActivities SessionActivity[]
 
   @@index([modalityId, origin])
@@ -207,6 +210,37 @@ model ProgramActivity {
   activity   Activity @relation(fields: [activityId], references: [id], onDelete: Restrict)
 
   @@id([programId, order])
+  @@index([activityId])
+}
+
+model WorkoutTemplate {
+  id             String                    @id
+  professionalId String
+  modalityId     String
+  name           String
+  description    String?
+  iconUrl        String?
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+  archivedAt     DateTime?
+  professional   User                      @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  modality       Modality                  @relation(fields: [modalityId], references: [id], onDelete: Restrict)
+  activities     WorkoutTemplateActivity[]
+
+  @@index([professionalId, archivedAt, updatedAt])
+  @@index([modalityId])
+}
+
+model WorkoutTemplateActivity {
+  templateId String
+  activityId String
+  order      Int
+  prescribed Json?
+  template   WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  activity   Activity        @relation(fields: [activityId], references: [id], onDelete: Restrict)
+
+  @@id([templateId, activityId])
+  @@unique([templateId, order])
   @@index([activityId])
 }
 

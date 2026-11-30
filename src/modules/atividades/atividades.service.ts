@@ -136,7 +136,7 @@ export class AtividadeService {
         await this.validarModalidade(dados.modalidadeId)
 
         if (dados.modalidadeId !== existente.modalidadeId && await this.atividadeRepository.estaEmUso(atividadeId)) {
-            throw new AtividadeError(409, 'A modalidade de uma atividade usada em programas ou sessões não pode ser alterada.')
+            throw new AtividadeError(409, 'A modalidade de uma atividade usada em programas, sessões ou modelos ativos não pode ser alterada.')
         }
         const atividade: Atividade = {
             id: existente.id,

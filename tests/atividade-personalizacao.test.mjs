@@ -41,6 +41,7 @@ test('personalização de atividades nas rotas HTTP reais com persistência simu
         activityConfiguration: { findMany: ({ where }) => defaults.filter((c) => c.activityId === where.activityId && c.professionalId === where.professionalId) },
         programActivity: { findFirst: ({ where }) => used.has(where.activityId) ? where : null },
         sessionActivity: { findFirst: () => null },
+        workoutTemplateActivity: { findFirst: () => null },
         activity: {
             findUnique: ({ where }) => activities.get(where.id),
             findMany: () => [...activities.values()],
