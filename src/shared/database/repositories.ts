@@ -21,7 +21,8 @@ import type { ProgramRepository } from '../../modules/programs/repositories/prog
 import type { Program, CreateProgramData, CatalogActivity } from '../../modules/programs/program.types.js'
 import type { ProgramCatalogRepository } from '../../modules/programs/repositories/program-catalog.repository.js'
 import type { SessionRepository } from '../../modules/sessions/repositories/session.repository.js'
-import type { Session } from '../../modules/sessions/sessions.types.js'
+import type { Session, SessionActivity } from '../../modules/sessions/sessions.types.js'
+import { InvalidActivityStateError } from '../../modules/sessions/sessions.errors.js'
 
 const db = prisma as any
 const asJson = <T>(value: unknown): T => value as T
@@ -249,36 +250,105 @@ export class PrismaProgramCatalogRepository implements ProgramCatalogRepository 
   async findActivityFields(activityId: string): Promise<CamposAtividade | null> { const r = await db.activityFieldDefinition.findUnique({ where: { activityId } }); return r ? { atividadeId: activityId, campos: asJson(r.fields) } : null }
 }
 
+const prescriptionFormat = 'deshi.session-prescription.v1'
 function asDate(value: any): Date | undefined { return value ? new Date(value) : undefined }
+function intervals(items: any[]) {
+  return items.map(item => ({ startedAt: new Date(item.startedAt), ...(item.endedAt ? { endedAt: new Date(item.endedAt) } : {}) }))
+}
+
+function unitMap(unit: any) {
+  const copy = { ...unit }
+  for (const key of ['startedAt', 'executedAt', 'restEndedAt', 'updatedAt']) if (unit[key]) copy[key] = asDate(unit[key])
+  return copy
+}
+
 function sessionMap(r: any): Session {
-  return { id: r.id, programId: r.programId ?? r.legacyProgramId ?? '', ...(r.programVersion === null ? {} : { programVersion: r.programVersion }), studentId: r.studentId, professionalId: r.professionalId, startedAt: r.startedAt, ...(r.pauseStartedAt ? { pauseStartedAt: r.pauseStartedAt } : {}), ...(r.pausedDurationMs === null ? {} : { pausedDurationMs: Number(r.pausedDurationMs) }), ...(r.finishedAt ? { finishedAt: r.finishedAt } : {}), status: r.status, activities: r.activities.map((a: any) => {
-    const execution = a.execution ? asJson<any>(a.execution) : undefined
-    if (execution?.executedAt) execution.executedAt = asDate(execution.executedAt)
-    if (execution?.series) execution.series = execution.series.map((s: any) => ({ ...s, executedAt: asDate(s.executedAt) }))
-    const tracking = a.timeTracking ? asJson<any>(a.timeTracking) : undefined
-    for (const key of ['activeStartedAt', 'pauseStartedAt', 'restStartedAt']) if (tracking?.[key]) tracking[key] = asDate(tracking[key])
-    for (const key of ['activeIntervals', 'pauseIntervals', 'restIntervals']) if (tracking?.[key]) tracking[key] = tracking[key].map((i: any) => ({ startedAt: asDate(i.startedAt), ...(i.endedAt ? { endedAt: asDate(i.endedAt) } : {}) }))
-    return { activityId: a.activityId, order: a.order, status: a.status, ...(a.nameSnapshot ? { nome: a.nameSnapshot } : {}), ...(a.mediaUrlSnapshot ? { midiaUrl: a.mediaUrlSnapshot } : {}), ...(a.muscleGroupSnapshot ? { grupoMuscular: a.muscleGroupSnapshot } : {}), ...(tracking ? { timeTracking: tracking } : {}), ...(a.observations.length ? { observations: a.observations } : {}), ...(a.prescribed == null ? {} : { prescribed: asJson(a.prescribed) }), ...(execution ? { execution } : {}) }
-  }).sort((a: any, b: any) => a.order - b.order) }
+  const first = r.activities[0]
+  const origin = first?.prescribed?.format === prescriptionFormat ? first.prescribed.origin : undefined
+  const pauses = first?.timeTracking?.sessionPauseIntervals
+  return {
+    id: r.id, programId: r.programId ?? r.legacyProgramId ?? '',
+    ...(r.programVersion === null ? {} : { programVersion: r.programVersion }),
+    ...(origin?.programName && { programName: origin.programName }),
+    ...(origin?.modalityId && { modalityId: origin.modalityId }),
+    ...(Array.isArray(pauses) && { sessionPauseIntervals: intervals(pauses) }),
+    studentId: r.studentId, professionalId: r.professionalId, startedAt: r.startedAt,
+    ...(r.pauseStartedAt ? { pauseStartedAt: r.pauseStartedAt } : {}),
+    ...(r.pausedDurationMs === null ? {} : { pausedDurationMs: Number(r.pausedDurationMs) }),
+    ...(r.finishedAt ? { finishedAt: r.finishedAt } : {}), status: r.status,
+    activities: r.activities.map((a: any) => {
+      const execution = a.execution ? { ...asJson<any>(a.execution) } : undefined
+      if (execution?.executedAt) execution.executedAt = asDate(execution.executedAt)
+      if (execution?.series) execution.series = execution.series.map(unitMap)
+      if (execution?.unit) execution.unit = unitMap(execution.unit)
+      const tracking = a.timeTracking ? { ...asJson<any>(a.timeTracking) } : undefined
+      if (tracking) {
+        delete tracking.sessionPauseIntervals
+        for (const key of ['activeStartedAt', 'pauseStartedAt', 'restStartedAt']) if (tracking[key]) tracking[key] = asDate(tracking[key])
+        for (const key of ['activeIntervals', 'pauseIntervals', 'restIntervals']) if (tracking[key]) tracking[key] = intervals(tracking[key])
+      }
+      const wrapped = a.prescribed?.format === prescriptionFormat
+      const prescribed = wrapped ? a.prescribed.values : a.prescribed
+      return {
+        activityId: a.activityId, order: a.order, status: a.status,
+        ...(a.nameSnapshot && { nome: a.nameSnapshot }), ...(a.mediaUrlSnapshot && { midiaUrl: a.mediaUrlSnapshot }),
+        ...(a.muscleGroupSnapshot && { grupoMuscular: a.muscleGroupSnapshot }), ...(tracking && { timeTracking: tracking }),
+        ...(a.observations.length && { observations: a.observations }),
+        ...(prescribed != null && { prescribed: asJson(prescribed) }),
+        ...(wrapped && Array.isArray(a.prescribed.fields) && { fieldSnapshot: a.prescribed.fields }),
+        ...(execution && { execution }),
+      }
+    }).sort((a: any, b: any) => a.order - b.order)
+  }
+}
+
+function sessionActivityData(activity: SessionActivity, session: Session, index: number) {
+  // A origem é comum à prescrição e só é gravada no primeiro item da ordem imutável da sessão.
+  const origin = index === 0 && (session.programName || session.modalityId)
+    ? { programName: session.programName, modalityId: session.modalityId } : undefined
+  return {
+    activityId: activity.activityId, order: activity.order, status: activity.status,
+    nameSnapshot: activity.nome ?? null, mediaUrlSnapshot: activity.midiaUrl ?? null,
+    muscleGroupSnapshot: activity.grupoMuscular ?? null, observations: activity.observations ?? [],
+    timeTracking: index === 0 && session.sessionPauseIntervals
+      ? { ...activity.timeTracking, sessionPauseIntervals: session.sessionPauseIntervals } : activity.timeTracking,
+    prescribed: activity.fieldSnapshot || origin
+      ? { format: prescriptionFormat, values: activity.prescribed, fields: activity.fieldSnapshot, origin } : activity.prescribed,
+    execution: activity.execution
+  }
 }
 
 export class PrismaSessionRepository implements SessionRepository {
   private include = { activities: { orderBy: { order: 'asc' } } }
+  private original = new WeakMap<Session, Session>()
+
   async create(s: Session): Promise<Session> {
-    const r = await db.workoutSession.create({ data: { id: s.id, programId: s.programId, programVersion: s.programVersion ?? null, studentId: s.studentId, professionalId: s.professionalId, startedAt: s.startedAt, pauseStartedAt: s.pauseStartedAt ?? null, pausedDurationMs: s.pausedDurationMs == null ? null : BigInt(s.pausedDurationMs), finishedAt: s.finishedAt ?? null, status: s.status, activities: { create: s.activities.map(a => ({ activityId: a.activityId, order: a.order, status: a.status, nameSnapshot: a.nome ?? null, mediaUrlSnapshot: a.midiaUrl ?? null, muscleGroupSnapshot: a.grupoMuscular ?? null, timeTracking: a.timeTracking ?? undefined, observations: a.observations ?? [], prescribed: a.prescribed ?? undefined, execution: a.execution ?? undefined })) } }, include: this.include })
+    const r = await db.workoutSession.create({ data: { id: s.id, programId: s.programId, programVersion: s.programVersion ?? null, studentId: s.studentId, professionalId: s.professionalId, startedAt: s.startedAt, pauseStartedAt: s.pauseStartedAt ?? null, pausedDurationMs: s.pausedDurationMs == null ? null : BigInt(s.pausedDurationMs), finishedAt: s.finishedAt ?? null, status: s.status, activities: { create: s.activities.map((activity, index) => sessionActivityData(activity, s, index)) } }, include: this.include })
     return sessionMap(r)
   }
-  async findById(id: string): Promise<Session | null> { const r = await db.workoutSession.findUnique({ where: { id }, include: this.include }); return r ? sessionMap(r) : null }
+  async findById(id: string): Promise<Session | null> {
+    const row = await db.workoutSession.findUnique({ where: { id }, include: this.include })
+    if (!row) return null
+    const session = sessionMap(row)
+    this.original.set(session, structuredClone(session))
+    return session
+  }
   async findByStudentId(studentId: string): Promise<Session[]> { return (await db.workoutSession.findMany({ where: { studentId }, include: this.include, orderBy: { startedAt: 'desc' } })).map(sessionMap) }
   async findByProfessionalId(professionalId: string): Promise<Session[]> { return (await db.workoutSession.findMany({ where: { professionalId }, include: this.include, orderBy: { startedAt: 'desc' } })).map(sessionMap) }
   async update(s: Session): Promise<Session> {
-    const r = await db.$transaction(async (tx: any) => {
-      const exists = await tx.workoutSession.findUnique({ where: { id: s.id }, select: { id: true } })
-      if (!exists) throw new Error('Sessão não encontrada.')
+    const r = await db.$transaction(async (tx: Prisma.TransactionClient) => {
+      // A comparação sob lock impede duas abas de escrever a mesma unidade ou restaurar um intervalo encerrado.
+      await tx.$queryRaw`SELECT "id" FROM "WorkoutSession" WHERE "id" = ${s.id} FOR UPDATE`
+      const persisted = await tx.workoutSession.findUnique({ where: { id: s.id }, include: this.include as Prisma.WorkoutSessionInclude })
+      if (!persisted || !isDeepStrictEqual(this.original.get(s), sessionMap(persisted))) {
+        throw new InvalidActivityStateError('A sessão mudou. Consulte seu estado antes de tentar novamente.')
+      }
       await tx.workoutSession.update({ where: { id: s.id }, data: { programVersion: s.programVersion ?? null, startedAt: s.startedAt, pauseStartedAt: s.pauseStartedAt ?? null, pausedDurationMs: s.pausedDurationMs == null ? null : BigInt(s.pausedDurationMs), finishedAt: s.finishedAt ?? null, status: s.status } })
       await tx.sessionActivity.deleteMany({ where: { sessionId: s.id } })
-      if (s.activities.length) await tx.sessionActivity.createMany({ data: s.activities.map(a => ({ sessionId: s.id, activityId: a.activityId, order: a.order, status: a.status, nameSnapshot: a.nome ?? null, mediaUrlSnapshot: a.midiaUrl ?? null, muscleGroupSnapshot: a.grupoMuscular ?? null, timeTracking: a.timeTracking ?? undefined, observations: a.observations ?? [], prescribed: a.prescribed ?? undefined, execution: a.execution ?? undefined })) })
-      return tx.workoutSession.findUnique({ where: { id: s.id }, include: this.include })
+      if (s.activities.length) await tx.sessionActivity.createMany({
+        data: s.activities.map((activity, index) => ({ sessionId: s.id, ...sessionActivityData(activity, s, index) })) as Prisma.SessionActivityCreateManyInput[]
+      })
+      return tx.workoutSession.findUnique({ where: { id: s.id }, include: this.include as Prisma.WorkoutSessionInclude })
     })
     return sessionMap(r)
   }

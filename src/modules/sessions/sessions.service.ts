@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import { buildUnit, closeUnitRest, correctUnit, unitPlan, unitsOf } from './session-units.js'
+import { withSessionTiming } from './session-timing.js'
 import { definirCamposSchema } from '../configuracoes-atividades/configuracoes-atividades.schema.js'
 import { validateActivityPrescription } from '../configuracoes-atividades/validate-prescription.js'
 import { METRICAS, type CampoConfiguracao, type ChaveMetrica } from '../configuracoes-atividades/configuracoes-atividades.types.js'
@@ -50,7 +52,7 @@ export class SessionsService {
                 const catalogActivity = activitiesById.get(activity.activityId)
                 return {
                     ...activity,
-                    ...(catalogActivity?.nome ? { nome: catalogActivity.nome } : {}),
+                    ...(catalogActivity?.nome ? { nome: catalogActivity.nome, metadataSource: 'catalog' as const } : {}),
                     ...(!activity.midiaUrl && catalogActivity?.midiaUrl ? { midiaUrl: catalogActivity.midiaUrl } : {}),
                     ...(!activity.grupoMuscular && catalogActivity?.grupoMuscular
                         ? { grupoMuscular: catalogActivity.grupoMuscular }
@@ -92,6 +94,9 @@ export class SessionsService {
             id: randomUUID(),
             programId: program.id,
             programVersion: program.version,
+            programName: program.name,
+            modalityId: program.modalityId,
+            sessionPauseIntervals: [],
             studentId,
             professionalId: program.professionalId,
             startedAt: new Date(),
@@ -143,10 +148,16 @@ export class SessionsService {
                 })
         }
 
+        if (this.programCatalogRepository?.findActivityFields) {
+            await Promise.all(session.activities.map(async activity => {
+                activity.fieldSnapshot = await this.executionFields(activity)
+            }))
+        }
         return this.sessionRepository.create(session)
     }
 
     private async executionFields(activity: SessionActivity): Promise<CampoConfiguracao[]> {
+        if (activity.fieldSnapshot) return activity.fieldSnapshot
         const definition = await this.programCatalogRepository?.findActivityFields?.(activity.activityId)
         const parsed = definirCamposSchema.safeParse({ campos: definition?.campos })
         const fields: CampoConfiguracao[] = parsed.success ? parsed.data.campos : []
@@ -167,6 +178,58 @@ export class SessionsService {
         const activity = session.activities.find(item => item.activityId === activityId)
         if (!activity) throw new SessionActivityNotFoundError()
         return this.executionFields(activity)
+    }
+
+    async getStudentSessionState(sessionId: string, studentId: string) {
+        const session = await this.sessionRepository.findById(sessionId)
+        if (!session || session.studentId !== studentId) throw new SessionNotFoundError()
+        return withSessionTiming(await this.addActivityNames(session))
+    }
+
+    private async ownedActivity(sessionId: string, studentId: string, activityId: string) {
+        const session = await this.sessionRepository.findById(sessionId)
+        if (!session || session.studentId !== studentId) throw new SessionNotFoundError()
+        this.ensureSessionInProgress(session)
+        const activity = session.activities.find(item => item.activityId === activityId)
+        if (!activity) throw new SessionActivityNotFoundError()
+        return { session, activity }
+    }
+
+    async recordUnit(sessionId: string, studentId: string, activityId: string, number: number, values: Record<string, number>) {
+        const { session, activity } = await this.ownedActivity(sessionId, studentId, activityId)
+        return this.saveUnit(session, activity, number, values)
+    }
+
+    async reviseUnit(sessionId: string, studentId: string, activityId: string, number: number, revision: Date, values: Record<string, number>) {
+        const { session, activity } = await this.ownedActivity(sessionId, studentId, activityId)
+        if (activity.status !== 'RESTING') throw new InvalidActivityStateError('A última unidade pode ser corrigida durante o descanso.')
+        correctUnit(activity, await this.executionFields(activity), number, revision, values, new Date())
+        return this.sessionRepository.update(session)
+    }
+
+    private async saveUnit(session: Session, activity: SessionActivity, number: number, values: Record<string, number>, comment?: string) {
+        if (activity.status !== 'IN_PROGRESS') throw new InvalidActivityStateError('Inicie ou retome esta atividade antes de registrar.')
+        const fields = await this.executionFields(activity)
+        const plan = unitPlan(activity, fields)
+        if (number > plan.count) throw new InvalidActivityStateError('Todas as unidades previstas já foram registradas.')
+        const now = new Date()
+        const unit = buildUnit(session, activity, fields, number, values, now)
+        this.closeOpenActivityInterval(activity, now)
+        const observation = comment || activity.execution?.comment
+        activity.execution = {
+            values: unit.values, executedAt: now,
+            ...(plan.counted ? { series: [...unitsOf(activity), unit] } : { unit }),
+            ...(observation && { comment: observation })
+        }
+        if (number === plan.count) {
+            activity.status = 'COMPLETED'
+        } else {
+            // Registro e início do descanso são uma única escrita. A próxima unidade depende de endRest.
+            activity.status = 'RESTING'
+            activity.timeTracking!.restStartedAt = now
+            activity.timeTracking!.restIntervals.push({ startedAt: now })
+        }
+        return this.sessionRepository.update(session)
     }
 
     async registerExecution(
@@ -205,6 +268,12 @@ export class SessionsService {
         }
 
         this.ensureSessionInProgress(session)
+        if (activity.fieldSnapshot || this.programCatalogRepository?.findActivityFields && (await this.executionFields(activity)).length) {
+            if (status === 'INCOMPLETE') throw new InvalidActivityStateError('Encerre a sessão para manter unidades pendentes.')
+            // O formato anterior permanece aceito. Valores de tempo do cliente não substituem intervalos.
+            const manual = Object.fromEntries(Object.entries(values).filter(([key]) => key !== 'descansoSegundos'))
+            return this.saveUnit(session, activity, seriesNumber ?? 1, manual, comment)
+        }
         if (this.programCatalogRepository?.findActivityFields) {
             const campos = await this.executionFields(activity)
             if (campos.length) {
@@ -443,6 +512,9 @@ export class SessionsService {
             throw new SessionActivityNotFoundError()
         }
 
+        if (activity.status === 'RESTING' && unitsOf(activity).at(-1)?.status === 'COMPLETED') return session
+        if (activity.fieldSnapshot) throw new InvalidActivityStateError('Registre a unidade antes de iniciar o descanso.')
+
         if (activity.status !== 'IN_PROGRESS') {
             throw new InvalidActivityStateError(
                 'Somente uma atividade em execução pode iniciar um descanso.'
@@ -540,6 +612,7 @@ export class SessionsService {
             now.getTime() - tracking.restStartedAt.getTime()
 
         tracking.restStartedAt = undefined
+        closeUnitRest(activity, now)
 
         // Inicia um novo intervalo ativo
         tracking.activeStartedAt = now
@@ -632,6 +705,7 @@ export class SessionsService {
 
         session.status = 'PAUSED'
         session.pauseStartedAt = now
+        session.sessionPauseIntervals?.push({ startedAt: now })
         session.pausedDurationMs ??= 0
         return this.sessionRepository.update(session)
     }
@@ -645,9 +719,7 @@ export class SessionsService {
         }
 
         const now = new Date()
-        session.pausedDurationMs = (session.pausedDurationMs ?? 0)
-            + Math.max(0, now.getTime() - session.pauseStartedAt.getTime())
-        session.pauseStartedAt = undefined
+        this.closeSessionPause(session, now)
         session.status = 'IN_PROGRESS'
 
         for (const activity of session.activities) {
@@ -692,6 +764,10 @@ export class SessionsService {
 
         if (!activity) {
             throw new SessionActivityNotFoundError()
+        }
+
+        if (activity.fieldSnapshot || this.programCatalogRepository?.findActivityFields && (await this.executionFields(activity)).length) {
+            throw new InvalidActivityStateError('Registre a unidade com suas métricas para concluir.')
         }
 
         if (
@@ -809,6 +885,7 @@ export class SessionsService {
                 activity.status === 'RESTING'
             ) {
                 this.closeOpenActivityInterval(activity, now)
+                if (activity.status === 'RESTING') closeUnitRest(activity, now)
                 activity.status = 'INCOMPLETE'
             }
         }
@@ -849,6 +926,7 @@ export class SessionsService {
                 activity.status === 'RESTING'
             ) {
                 this.closeOpenActivityInterval(activity, now)
+                if (activity.status === 'RESTING') closeUnitRest(activity, now)
                 activity.status = 'INCOMPLETE'
             }
         }
@@ -863,6 +941,8 @@ export class SessionsService {
         if (!session.pauseStartedAt) return
         session.pausedDurationMs = (session.pausedDurationMs ?? 0)
             + Math.max(0, now.getTime() - session.pauseStartedAt.getTime())
+        const interval = session.sessionPauseIntervals?.at(-1)
+        if (interval && !interval.endedAt) interval.endedAt = now
         session.pauseStartedAt = undefined
     }
 
@@ -880,7 +960,7 @@ export class SessionsService {
             throw new SessionNotOwnedByProfessionalError()
         }
 
-        return this.addActivityNames(session)
+        return withSessionTiming(await this.addActivityNames(session))
     }
 
     async recordActivityObservation(
@@ -924,7 +1004,7 @@ export class SessionsService {
         const sessions = await this.sessionRepository.findByStudentId(studentId)
 
         return this.sortSessionsByStartedAt(
-            await Promise.all(sessions.map((session) => this.addActivityNames(session)))
+            await Promise.all(sessions.map(async (session) => withSessionTiming(await this.addActivityNames(session))))
         )
     }
 
@@ -937,7 +1017,7 @@ export class SessionsService {
         return this.sortSessionsByStartedAt(
             await Promise.all(sessions
                 .filter((session) => session.professionalId === professionalId)
-                .map((session) => this.addActivityNames(session)))
+                .map(async (session) => withSessionTiming(await this.addActivityNames(session))))
         )
     }
 

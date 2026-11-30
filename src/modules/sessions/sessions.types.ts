@@ -1,3 +1,6 @@
+import type { CampoConfiguracao } from '../configuracoes-atividades/configuracoes-atividades.types.js'
+import type { SessionTiming } from './session-timing.js'
+
 export type SessionStatus =
   | 'IN_PROGRESS'
   | 'PAUSED'
@@ -29,9 +32,24 @@ export interface ActivityTimeTracking {
   restTimeMs: number
 }
 
+export interface ExecutionUnit {
+  number: number
+  values: Record<string, number>
+  executedAt: Date
+  startedAt?: Date
+  durationMs?: number
+  pauseMs?: number
+  restMs?: number
+  restEndedAt?: Date
+  restRecommendedSeconds?: number
+  updatedAt?: Date
+  status?: 'COMPLETED'
+}
+
 export interface SessionActivity {
   activityId: string
   nome?: string
+  metadataSource?: 'catalog'
   midiaUrl?: string
   grupoMuscular?: string
   order: number
@@ -39,11 +57,14 @@ export interface SessionActivity {
   timeTracking?: ActivityTimeTracking
   observations?: string[]
   prescribed?: Record<string, number>
+  fieldSnapshot?: CampoConfiguracao[]
+  timing?: SessionTiming['activities'][number]
 
   execution?: {
     values: Record<string, number>
     executedAt: Date
-    series?: Array<{ number: number; values: Record<string, number>; executedAt: Date; durationMs?: number; restMs?: number }>
+    series?: ExecutionUnit[]
+    unit?: ExecutionUnit
     comment?: string
   }
 }
@@ -52,6 +73,10 @@ export interface Session {
   id: string
   programId: string
   programVersion?: number
+  programName?: string
+  modalityId?: string
+  sessionPauseIntervals?: ActivityTimeInterval[]
+  timing?: Omit<SessionTiming, 'activities'>
   studentId: string
   professionalId: string
   startedAt: Date

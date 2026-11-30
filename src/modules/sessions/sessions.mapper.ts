@@ -61,9 +61,9 @@ function includeRecordedTimeTracking(
         tracking.activeStartedAt ||
         tracking.pauseStartedAt ||
         tracking.restStartedAt ||
-        tracking.activeIntervals.length > 0 ||
-        tracking.pauseIntervals.length > 0 ||
-        tracking.restIntervals.length > 0 ||
+        Boolean(tracking.activeIntervals?.length) ||
+        Boolean(tracking.pauseIntervals?.length) ||
+        Boolean(tracking.restIntervals?.length) ||
         tracking.activeTimeMs > 0 ||
         tracking.pauseTimeMs > 0 ||
         tracking.restTimeMs > 0

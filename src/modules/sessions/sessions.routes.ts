@@ -23,9 +23,15 @@ import {
 } from './sessions.controller.js'
 
 import { executionFieldsController } from './execution-fields.controller.js'
+import { sessionUnitController } from './session-units.controller.js'
 import { registerExecutionController } from './register-execution.controller.js'
 
 export async function sessionRoutes(server: FastifyInstance) {
+  const student = { preHandler: [authenticate, authorizeProfile('STUDENT')] }
+  server.get('/sessions/:sessionId/state', student, sessionUnitController(sessionsService, 'state'))
+  server.post('/sessions/:sessionId/activities/:activityId/units', student, sessionUnitController(sessionsService, 'record'))
+  server.patch('/sessions/:sessionId/activities/:activityId/units', student, sessionUnitController(sessionsService, 'correct'))
+
   server.post('/sessions', {
     preHandler: [
       authenticate,
