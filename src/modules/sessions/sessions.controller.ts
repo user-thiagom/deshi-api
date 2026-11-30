@@ -80,11 +80,14 @@ export function getSessionResultController(service: SessionsService) {
                 request.user.userId
             )
 
-            const student = await userRepository.findById(session.studentId)
+            const [student, professional] = await Promise.all([
+                userRepository.findById(session.studentId), userRepository.findById(session.professionalId)
+            ])
 
             return reply.code(200).send({
                 ...toSessionResult(session),
                 studentName: student?.name ?? null,
+                professionalName: professional?.name ?? null,
                 programName: session.programName ?? null
             })
         } catch (error) {

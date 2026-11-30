@@ -20,6 +20,7 @@ import type { Convite, DadosCriacaoConvite } from '../../modules/vinculos/convit
 import type { ProgramRepository } from '../../modules/programs/repositories/program.repository.js'
 import type { Program, CreateProgramData, CatalogActivity } from '../../modules/programs/program.types.js'
 import type { ProgramCatalogRepository } from '../../modules/programs/repositories/program-catalog.repository.js'
+import type { SessionHistoryScope } from '../../modules/sessions/session-history-query.js'
 import type { SessionRepository } from '../../modules/sessions/repositories/session.repository.js'
 import type { Session, SessionActivity } from '../../modules/sessions/sessions.types.js'
 import { InvalidActivityStateError } from '../../modules/sessions/sessions.errors.js'
@@ -333,7 +334,16 @@ export class PrismaSessionRepository implements SessionRepository {
     this.original.set(session, structuredClone(session))
     return session
   }
-  async findByStudentId(studentId: string): Promise<Session[]> { return (await db.workoutSession.findMany({ where: { studentId }, include: this.include, orderBy: { startedAt: 'desc' } })).map(sessionMap) }
+  async findByStudentId(studentId: string, scope: SessionHistoryScope = {}): Promise<Session[]> {
+    const { professionalId, programId, activityId, from, to } = scope
+    const where: Prisma.WorkoutSessionWhereInput = {
+      studentId, professionalId,
+      ...(programId && { OR: [{ programId }, { programId: null, legacyProgramId: programId }] }),
+      ...(activityId && { activities: { some: { activityId } } }),
+      ...((from || to) && { startedAt: { gte: from, lt: to } })
+    }
+    return (await db.workoutSession.findMany({ where, include: this.include, orderBy: [{ startedAt: 'desc' }, { id: 'desc' }] })).map(sessionMap)
+  }
   async findByProfessionalId(professionalId: string): Promise<Session[]> { return (await db.workoutSession.findMany({ where: { professionalId }, include: this.include, orderBy: { startedAt: 'desc' } })).map(sessionMap) }
   async update(s: Session): Promise<Session> {
     const r = await db.$transaction(async (tx: Prisma.TransactionClient) => {

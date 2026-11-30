@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { buildUnit, closeUnitRest, correctUnit, unitPlan, unitsOf } from './session-units.js'
+import type { SessionHistoryScope } from './session-history-query.js'
 import { withSessionTiming } from './session-timing.js'
 import { definirCamposSchema } from '../configuracoes-atividades/configuracoes-atividades.schema.js'
 import { validateActivityPrescription } from '../configuracoes-atividades/validate-prescription.js'
@@ -999,9 +1000,10 @@ export class SessionsService {
     }
 
     async getStudentSessions(
-        studentId: string
+        studentId: string,
+        scope?: SessionHistoryScope
     ): Promise<Session[]> {
-        const sessions = await this.sessionRepository.findByStudentId(studentId)
+        const sessions = await this.sessionRepository.findByStudentId(studentId, scope)
 
         return this.sortSessionsByStartedAt(
             await Promise.all(sessions.map(async (session) => withSessionTiming(await this.addActivityNames(session))))
@@ -1010,9 +1012,10 @@ export class SessionsService {
 
     async getProfessionalStudentSessions(
         studentId: string,
-        professionalId: string
+        professionalId: string,
+        scope?: SessionHistoryScope
     ): Promise<Session[]> {
-        const sessions = await this.sessionRepository.findByStudentId(studentId)
+        const sessions = await this.sessionRepository.findByStudentId(studentId, { ...scope, professionalId })
 
         return this.sortSessionsByStartedAt(
             await Promise.all(sessions

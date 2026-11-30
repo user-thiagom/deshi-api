@@ -25,6 +25,25 @@ export function intervalDuration(intervals: ActivityTimeInterval[] | undefined, 
     return union(spans(intervals, ms(start), ms(end), live))
 }
 
+type TimeKind = 'generalPauseMs' | 'activeMs' | 'activityPauseMs' | 'restMs' | 'transitionMs' | 'unclassifiedMs'
+type TimeGroup = [Exclude<TimeKind, 'unclassifiedMs'>, Span[]]
+
+function partition(start: number, end: number, groups: TimeGroup[]) {
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return []
+    const boundaries = [...new Set([start, end, ...groups.flatMap(([, ranges]) => ranges.flat()
+        .map(value => Math.max(start, Math.min(end, value))))])].sort((a, b) => a - b)
+    const segments: { kind: TimeKind; start: number; end: number }[] = []
+    // A primeira classe que cobre a faixa tem prioridade. Faixas vizinhas da mesma classe são unidas.
+    boundaries.slice(1).forEach((to, index) => {
+        const from = boundaries[index]
+        const kind = groups.find(([, ranges]) => ranges.some(([left, right]) => left <= from && to <= right))?.[0] ?? 'unclassifiedMs'
+        const previous = segments.at(-1)
+        if (previous?.kind === kind) previous.end = to
+        else segments.push({ kind, start: from, end: to })
+    })
+    return segments
+}
+
 export function sessionTiming(session: Session, now = new Date()) {
     const start = ms(session.startedAt)
     const live = session.status === 'IN_PROGRESS' || session.status === 'PAUSED'
@@ -55,6 +74,10 @@ export function sessionTiming(session: Session, now = new Date()) {
             ...(Number.isFinite(from) && { startedAt: new Date(from) }),
             ...(terminal && Number.isFinite(to) && { endedAt: new Date(to) }),
             ...(availability && { observedMs: to - from }),
+            ...(terminal && availability && {
+                timeline: partition(from, to, [['generalPauseMs', sessionPause], ['activeMs', active], ['activityPauseMs', pause], ['restMs', rest]])
+                    .map(({ kind, start, end }) => ({ kind, startedAt: new Date(start), endedAt: new Date(end), durationMs: end - start }))
+            }),
             ...(tracking && {
                 activeMs: active.length ? union(active) : tracking.activeTimeMs,
                 pauseMs: pause.length ? union(pause) : tracking.pauseTimeMs,
@@ -75,21 +98,15 @@ export function sessionTiming(session: Session, now = new Date()) {
     }
 
     const distribution = { generalPauseMs: 0, activeMs: 0, activityPauseMs: 0, restMs: 0, transitionMs: 0, unclassifiedMs: 0 }
-    const groups: [Exclude<keyof typeof distribution, 'unclassifiedMs'>, Span[]][] = [
+    const groups: TimeGroup[] = [
         ['generalPauseMs', sessionPause],
         ['activeMs', activities.flatMap(activity => activity.active)],
         ['activityPauseMs', activities.flatMap(activity => activity.pause)],
         ['restMs', activities.flatMap(activity => activity.rest)],
         ['transitionMs', transitions],
     ]
-    if (valid) {
-        // Dividir pelas fronteiras dos intervalos e usar a primeira classe impede dupla contagem.
-        const boundaries = [...new Set([start, end, ...groups.flatMap(([, values]) => values.flat())])].sort((a, b) => a - b)
-        boundaries.slice(1).forEach((to, index) => {
-            const from = boundaries[index]
-            const key = groups.find(([, spans]) => spans.some(([left, right]) => left <= from && to <= right))?.[0] ?? 'unclassifiedMs'
-            distribution[key] += to - from
-        })
+    if (valid) for (const segment of partition(start, end, groups)) {
+        distribution[segment.kind] += segment.end - segment.start
     }
 
     const generalPauseMs = (session.pausedDurationMs ?? 0) + (live && session.pauseStartedAt && valid ? Math.max(0, end - ms(session.pauseStartedAt)) : 0)
