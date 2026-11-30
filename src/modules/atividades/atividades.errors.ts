@@ -4,3 +4,10 @@ export class ModalidadeDaAtividadeNaoEncontradaError extends Error {
         this.name = 'ModalidadeDaAtividadeNaoEncontradaError'
     }
 }
+
+export class AtividadeError extends Error {
+    constructor(public readonly statusCode: number, message: string) {
+        super(message)
+        this.name = 'AtividadeError'
+    }
+}

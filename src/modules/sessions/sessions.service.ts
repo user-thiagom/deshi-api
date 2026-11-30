@@ -34,7 +34,7 @@ export class SessionsService {
     ) { }
 
     private async addActivityNames(session: Session): Promise<Session> {
-        if (!this.atividadeRepository) return session
+        if (!this.atividadeRepository || session.activities.every((activity) => activity.nome)) return session
 
         const activities = await this.atividadeRepository.listar()
         const activitiesById = new Map(activities.map((activity) => [activity.id, activity]))
@@ -42,12 +42,14 @@ export class SessionsService {
         return {
             ...session,
             activities: session.activities.map((activity) => {
+                // O nome gravado identifica um snapshot. Campos opcionais ausentes também fazem parte dele.
+                if (activity.nome) return activity
                 const catalogActivity = activitiesById.get(activity.activityId)
                 return {
                     ...activity,
                     ...(catalogActivity?.nome ? { nome: catalogActivity.nome } : {}),
-                    ...(catalogActivity?.midiaUrl ? { midiaUrl: catalogActivity.midiaUrl } : {}),
-                    ...(catalogActivity?.grupoMuscular
+                    ...(!activity.midiaUrl && catalogActivity?.midiaUrl ? { midiaUrl: catalogActivity.midiaUrl } : {}),
+                    ...(!activity.grupoMuscular && catalogActivity?.grupoMuscular
                         ? { grupoMuscular: catalogActivity.grupoMuscular }
                         : {})
                 }

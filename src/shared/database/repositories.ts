@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
+import type { Prisma } from '@prisma/client'
 import { prisma } from './prisma.js'
 import type { UserRepository } from '../../modules/users/repositories/user.repository.js'
 import type { CreateUserData, StudentBodyMetrics, StudentBodyMetricsInput, StudentProfileUpdate, User } from '../../modules/users/users.types.js'
@@ -7,7 +8,7 @@ import type { StudentBodyMetricsRepository } from '../../modules/users/repositor
 import type { TokenRevocationRepository } from '../auth/repositories/token-revocation.repository.js'
 import type { ModalidadeRepository } from '../../modules/modalidades/repositories/modalidade.repository.js'
 import type { Modalidade } from '../../modules/modalidades/modalidades.types.js'
-import type { AtividadeRepository } from '../../modules/atividades/repositories/atividade.repository.js'
+import type { PersonalizacaoAtividadeRepository } from '../../modules/atividades/repositories/atividade.repository.js'
 import type { Atividade } from '../../modules/atividades/atividades.types.js'
 import type { CamposRepository } from '../../modules/configuracoes-atividades/repositories/campos.repository.js'
 import type { ConfiguracaoRepository } from '../../modules/configuracoes-atividades/repositories/configuracao.repository.js'
@@ -113,7 +114,7 @@ export class PrismaModalidadeRepository implements ModalidadeRepository {
   }
 }
 
-export class PrismaAtividadeRepository implements AtividadeRepository {
+export class PrismaAtividadeRepository implements PersonalizacaoAtividadeRepository {
   private map(a: any): Atividade {
     return { id: a.id, nome: a.name, ...(a.description === null ? {} : { descricao: a.description }), ...(a.mediaUrl === null ? {} : { midiaUrl: a.mediaUrl }), ...(a.muscleGroup === null ? {} : { grupoMuscular: a.muscleGroup }), modalidadeId: a.modalityId, origem: a.origin, profissionalId: a.professionalId }
   }
@@ -127,6 +128,26 @@ export class PrismaAtividadeRepository implements AtividadeRepository {
   }
   async criar(a: Atividade): Promise<void> {
     await db.activity.create({ data: { id: a.id, name: a.nome, description: a.descricao ?? null, mediaUrl: a.midiaUrl ?? null, muscleGroup: a.grupoMuscular ?? null, modalityId: a.modalidadeId, origin: a.origem, professionalId: a.profissionalId } })
+  }
+  async criarCopia(a: Extract<Atividade, { origem: 'PERSONALIZADA' }>, campos: CamposAtividade['campos'], metas?: Record<string, number>): Promise<void> {
+    const agora = new Date()
+    // A escrita aninhada do Prisma grava todas as relações de uma vez e reverte em caso de falha.
+    const data: Prisma.ActivityUncheckedCreateInput = {
+      id: a.id, name: a.nome, description: a.descricao ?? null, mediaUrl: a.midiaUrl ?? null,
+      muscleGroup: a.grupoMuscular ?? null, modalityId: a.modalidadeId, origin: a.origem, professionalId: a.profissionalId,
+      fieldDefinition: { create: { fields: campos.map((campo) => ({ ...campo })) } },
+      ...(metas && { configurations: { create: {
+        id: randomUUID(), professionalId: a.profissionalId, values: metas, createdAt: agora, updatedAt: agora
+      } } })
+    }
+    await db.activity.create({ data })
+  }
+  async estaEmUso(activityId: string): Promise<boolean> {
+    const [programa, sessao] = await Promise.all([
+      db.programActivity.findFirst({ where: { activityId }, select: { activityId: true } }),
+      db.sessionActivity.findFirst({ where: { activityId }, select: { activityId: true } })
+    ])
+    return Boolean(programa || sessao)
   }
   async atualizar(a: Atividade): Promise<boolean> {
     const result = await db.activity.updateMany({ where: { id: a.id, origin: 'PERSONALIZADA', professionalId: a.profissionalId }, data: { name: a.nome, description: a.descricao ?? null, mediaUrl: a.midiaUrl ?? null, muscleGroup: a.grupoMuscular ?? null, modalityId: a.modalidadeId } })
