@@ -22,6 +22,7 @@ import {
   sessionsService
 } from './sessions.controller.js'
 
+import { executionFieldsController } from './execution-fields.controller.js'
 import { registerExecutionController } from './register-execution.controller.js'
 
 export async function sessionRoutes(server: FastifyInstance) {
@@ -48,6 +49,10 @@ export async function sessionRoutes(server: FastifyInstance) {
       authorizeProfile('STUDENT')
     ]
   }, recordActivityObservationController(sessionsService))
+
+  server.get<{ Params: { sessionId: string; activityId: string } }>('/sessions/:sessionId/activities/:activityId/fields', {
+    preHandler: [authenticate, authorizeProfile('STUDENT')]
+  }, executionFieldsController(sessionsService))
 
   server.post('/sessions/:sessionId/executions', {
     preHandler: [

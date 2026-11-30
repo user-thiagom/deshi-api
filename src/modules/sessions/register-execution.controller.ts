@@ -1,5 +1,6 @@
 
 import type { FastifyReply, FastifyRequest } from 'fastify'
+import { ConfiguracaoError } from '../configuracoes-atividades/configuracoes-atividades.errors.js'
 import { z } from 'zod'
 
 import { SessionsService } from './sessions.service.js'
@@ -18,7 +19,7 @@ export function registerExecutionController(
         request: FastifyRequest,
         reply: FastifyReply
     ) {
-        const body = request.body as {
+        const body = (request.body ?? {}) as {
             activityId: string
             values: Record<string, number>
             seriesNumber?: number
@@ -70,6 +71,10 @@ export function registerExecutionController(
                 error instanceof SessionActivityNotFoundError
             ) {
                 return reply.status(403).send({ message: error.message })
+            }
+
+            if (error instanceof ConfiguracaoError) {
+                return reply.status(error.statusCode).send({ message: error.message })
             }
 
             if (error instanceof InvalidActivityStateError) {

@@ -76,6 +76,7 @@ model User {
   activityConfigurations ActivityConfiguration[]
   programsAsProfessional Program[]               @relation("ProgramProfessional")
   workoutTemplates       WorkoutTemplate[]
+  prescriptionProfiles   PrescriptionProfile[]
   programsAsStudent      Program[]               @relation("ProgramStudent")
   sessionsAsProfessional WorkoutSession[]        @relation("SessionProfessional")
   sessionsAsStudent      WorkoutSession[]        @relation("SessionStudent")
@@ -100,6 +101,7 @@ model Modality {
   professionalSelections ProfessionalModality[]
   programs               Program[]
   workoutTemplates       WorkoutTemplate[]
+  prescriptionProfiles   PrescriptionProfile[]
 }
 
 model ProfessionalModality {
@@ -242,6 +244,21 @@ model WorkoutTemplateActivity {
   @@id([templateId, activityId])
   @@unique([templateId, order])
   @@index([activityId])
+}
+
+model PrescriptionProfile {
+  id             String   @id
+  professionalId String
+  modalityId     String
+  name           String
+  values         Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  professional   User     @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  modality       Modality @relation(fields: [modalityId], references: [id], onDelete: Restrict)
+
+  @@index([professionalId, modalityId])
+  @@index([modalityId])
 }
 
 model WorkoutSession {

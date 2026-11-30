@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto'
+import { definirCamposSchema } from '../configuracoes-atividades/configuracoes-atividades.schema.js'
+import { validateActivityPrescription } from '../configuracoes-atividades/validate-prescription.js'
+import { METRICAS, type CampoConfiguracao, type ChaveMetrica } from '../configuracoes-atividades/configuracoes-atividades.types.js'
 
 import {
     ProgramNotFoundError,
@@ -30,7 +33,7 @@ export class SessionsService {
         private readonly configuracaoRepository: ConfiguracaoRepository,
         private readonly atividadeRepository?: Pick<AtividadeRepository, 'listar'>,
         private readonly modalidadeRepository?: Pick<ModalidadeRepository, 'listarCatalogo'>,
-        private readonly programCatalogRepository?: Pick<ProgramCatalogRepository, 'isStudentLinkedToProfessional'>
+        private readonly programCatalogRepository?: Pick<ProgramCatalogRepository, 'isStudentLinkedToProfessional' | 'findActivityFields'>
     ) { }
 
     private async addActivityNames(session: Session): Promise<Session> {
@@ -143,6 +146,29 @@ export class SessionsService {
         return this.sessionRepository.create(session)
     }
 
+    private async executionFields(activity: SessionActivity): Promise<CampoConfiguracao[]> {
+        const definition = await this.programCatalogRepository?.findActivityFields?.(activity.activityId)
+        const parsed = definirCamposSchema.safeParse({ campos: definition?.campos })
+        const fields: CampoConfiguracao[] = parsed.success ? parsed.data.campos : []
+        const defined = new Set(fields.map(({ chave }) => chave))
+        // A prescrição gravada na sessão continua utilizável se o catálogo retirar uma de suas métricas.
+        for (const key of Object.keys(activity.prescribed ?? {}) as ChaveMetrica[]) {
+            if (Object.hasOwn(METRICAS, key) && !defined.has(key)) {
+                fields.push({ chave: key, ...METRICAS[key], obrigatorio: false })
+            }
+        }
+        return fields
+    }
+
+    async getExecutionFields(sessionId: string, studentId: string, activityId: string) {
+        const session = await this.sessionRepository.findById(sessionId)
+        if (!session) throw new SessionNotFoundError()
+        if (session.studentId !== studentId) throw new SessionNotOwnedByStudentError()
+        const activity = session.activities.find(item => item.activityId === activityId)
+        if (!activity) throw new SessionActivityNotFoundError()
+        return this.executionFields(activity)
+    }
+
     async registerExecution(
         sessionId: string,
         studentId: string,
@@ -178,6 +204,14 @@ export class SessionsService {
             throw new SessionActivityNotFoundError()
         }
 
+        this.ensureSessionInProgress(session)
+        if (this.programCatalogRepository?.findActivityFields) {
+            const campos = await this.executionFields(activity)
+            if (campos.length) {
+                validateActivityPrescription(activityId, { atividadeId: activityId, campos }, values, false)
+            }
+        }
+
         const executedAt = new Date()
         if (seriesNumber !== undefined) {
             const series = activity.execution?.series ?? []
@@ -189,8 +223,9 @@ export class SessionsService {
             else series[seriesNumber - 1] = setRecord
             activity.execution = { values, executedAt, series, ...(comment ? { comment } : activity.execution?.comment ? { comment: activity.execution.comment } : {}) }
         } else {
-            activity.execution = { values, executedAt }
+            activity.execution = { values, executedAt, ...(comment && { comment }) }
         }
+        if (status !== 'IN_PROGRESS') this.closeOpenActivityInterval(activity, executedAt)
         activity.status = status
 
         return this.sessionRepository.update(session)
