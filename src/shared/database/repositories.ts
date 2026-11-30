@@ -114,9 +114,16 @@ export class PrismaModalidadeRepository implements ModalidadeRepository {
 }
 
 export class PrismaAtividadeRepository implements AtividadeRepository {
+  private map(a: any): Atividade {
+    return { id: a.id, nome: a.name, ...(a.description === null ? {} : { descricao: a.description }), ...(a.mediaUrl === null ? {} : { midiaUrl: a.mediaUrl }), ...(a.muscleGroup === null ? {} : { grupoMuscular: a.muscleGroup }), modalidadeId: a.modalityId, origem: a.origin, profissionalId: a.professionalId }
+  }
   async listar(): Promise<Atividade[]> {
     const rows = await db.activity.findMany({ orderBy: { name: 'asc' } })
-    return rows.map((a: any) => ({ id: a.id, nome: a.name, ...(a.description === null ? {} : { descricao: a.description }), ...(a.mediaUrl === null ? {} : { midiaUrl: a.mediaUrl }), ...(a.muscleGroup === null ? {} : { grupoMuscular: a.muscleGroup }), modalidadeId: a.modalityId, origem: a.origin, profissionalId: a.professionalId }))
+    return rows.map((row: any) => this.map(row))
+  }
+  async buscarPorId(id: string): Promise<Atividade | null> {
+    const row = await db.activity.findUnique({ where: { id } })
+    return row ? this.map(row) : null
   }
   async criar(a: Atividade): Promise<void> {
     await db.activity.create({ data: { id: a.id, name: a.nome, description: a.descricao ?? null, mediaUrl: a.midiaUrl ?? null, muscleGroup: a.grupoMuscular ?? null, modalityId: a.modalidadeId, origin: a.origem, professionalId: a.profissionalId } })
@@ -138,6 +145,13 @@ export class PrismaCamposRepository implements CamposRepository {
 }
 
 export class PrismaConfiguracaoRepository implements ConfiguracaoRepository {
+  async listarPorAtividadeEProfissional(activityId: string, professionalId: string): Promise<ConfiguracaoAtividade[]> {
+    const rows = await db.activityConfiguration.findMany({ where: { activityId, professionalId } })
+    return rows.map((row: any) => ({
+      id: row.id, atividadeId: row.activityId, profissionalId: row.professionalId,
+      valores: asJson(row.values), criadoEm: row.createdAt.toISOString(), atualizadoEm: row.updatedAt.toISOString(),
+    }))
+  }
   async listar(): Promise<ConfiguracaoAtividade[]> {
     return (await db.activityConfiguration.findMany()).map((row: any) => ({ id: row.id, atividadeId: row.activityId, profissionalId: row.professionalId, valores: asJson(row.values), criadoEm: row.createdAt.toISOString(), atualizadoEm: row.updatedAt.toISOString() }))
   }

@@ -4,17 +4,19 @@ import { CamposRepository } from './repositories/campos.repository.js'
 import { ConfiguracaoRepository } from './repositories/configuracao.repository.js'
 import { CamposAtividade, ConfiguracaoAtividade, METRICAS } from './configuracoes-atividades.types.js'
 import { ConfiguracaoError } from './configuracoes-atividades.errors.js'
-import { CriarConfiguracaoBody, DefinirCamposBody, definirCamposSchema } from './configuracoes-atividades.schema.js'
+import { CriarConfiguracaoBody, DefinirCamposBody, criarConfiguracaoSchema, definirCamposSchema } from './configuracoes-atividades.schema.js'
 
 export class ConfiguracaoAtividadeService {
     constructor(
-        private readonly atividades: Pick<AtividadeRepository, 'listar'>,
+        private readonly atividades: Pick<AtividadeRepository, 'listar' | 'buscarPorId'>,
         private readonly campos: CamposRepository,
         private readonly configuracoes: ConfiguracaoRepository
     ) { }
 
     private async atividadeAcessivel(atividadeId: string, profissionalId: string) {
-        const atividade = (await this.atividades.listar()).find((item) => item.id === atividadeId)
+        const atividade = this.atividades.buscarPorId
+            ? await this.atividades.buscarPorId(atividadeId)
+            : (await this.atividades.listar()).find((item) => item.id === atividadeId)
         if (!atividade || (atividade.origem !== 'PADRAO' && atividade.profissionalId !== profissionalId)) {
             throw new ConfiguracaoError(404, 'Atividade não encontrada.')
         }
@@ -23,6 +25,10 @@ export class ConfiguracaoAtividadeService {
 
     async consultarCampos(atividadeId: string, profissionalId: string): Promise<CamposAtividade> {
         await this.atividadeAcessivel(atividadeId, profissionalId)
+        return this.buscarDefinicao(atividadeId)
+    }
+
+    private async buscarDefinicao(atividadeId: string): Promise<CamposAtividade> {
         const definicao = await this.campos.buscarPorAtividade(atividadeId)
         if (!definicao) {
             throw new ConfiguracaoError(409, 'Defina os campos da atividade antes de configurá-la.')
@@ -44,21 +50,39 @@ export class ConfiguracaoAtividadeService {
         return definicao
     }
 
-    async criar(atividadeId: string, profissionalId: string, dados: CriarConfiguracaoBody): Promise<ConfiguracaoAtividade> {
-        const { campos } = await this.consultarCampos(atividadeId, profissionalId)
+    async consultarPrescricao(atividadeId: string, profissionalId: string) {
+        const atividade = await this.atividadeAcessivel(atividadeId, profissionalId)
+        const definicao = await this.buscarDefinicao(atividadeId)
+        const configuracoes = await this.configuracoes.listarPorAtividadeEProfissional(atividadeId, profissionalId)
+        const padrao = configuracoes.sort((a, b) =>
+            Date.parse(b.atualizadoEm) - Date.parse(a.atualizadoEm) || b.id.localeCompare(a.id)
+        ).find((configuracao) => {
+            if (!criarConfiguracaoSchema.safeParse({ valores: configuracao.valores }).success) return false
+            try {
+                this.validarValores(definicao.campos, configuracao.valores)
+                return true
+            } catch (error) {
+                if (error instanceof ConfiguracaoError) return false
+                throw error
+            }
+        })
+        return { ...definicao, midiaUrl: atividade.midiaUrl ?? null, configuracaoPadrao: padrao ? { valores: padrao.valores } : null }
+    }
+
+    private validarValores(campos: CamposAtividade['campos'], valores: CriarConfiguracaoBody['valores']): void {
         const permitidos = new Set(campos.map((campo) => campo.chave))
-        for (const chave of Object.keys(dados.valores)) {
+        for (const chave of Object.keys(valores)) {
             if (!permitidos.has(chave as typeof campos[number]['chave'])) {
                 throw new ConfiguracaoError(400, `Parâmetro não permitido: ${chave}.`)
             }
         }
         for (const campo of campos) {
-            const presente = Object.hasOwn(dados.valores, campo.chave)
+            const presente = Object.hasOwn(valores, campo.chave)
             if (!presente) {
                 if (campo.obrigatorio) throw new ConfiguracaoError(400, `Parâmetro obrigatório: ${campo.chave}.`)
                 continue
             }
-            const valor = dados.valores[campo.chave]
+            const valor = valores[campo.chave]
             if (typeof valor !== 'number' || !Number.isFinite(valor) ||
                 (campo.tipo !== 'decimal' && !Number.isSafeInteger(valor))) {
                 throw new ConfiguracaoError(400, `Tipo inválido: ${campo.chave}.`)
@@ -68,6 +92,11 @@ export class ConfiguracaoAtividadeService {
                 throw new ConfiguracaoError(400, `Valor fora dos limites: ${campo.chave}.`)
             }
         }
+    }
+
+    async criar(atividadeId: string, profissionalId: string, dados: CriarConfiguracaoBody): Promise<ConfiguracaoAtividade> {
+        const { campos } = await this.consultarCampos(atividadeId, profissionalId)
+        this.validarValores(campos, dados.valores)
         const agora = new Date().toISOString()
         const configuracao: ConfiguracaoAtividade = {
             id: randomUUID(), atividadeId, profissionalId,

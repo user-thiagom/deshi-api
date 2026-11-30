@@ -11,6 +11,10 @@ export class JsonConfiguracaoRepository implements ConfiguracaoRepository {
         return JSON.parse(await fs.readFile(this.caminho, 'utf-8'))
     }
 
+    async listarPorAtividadeEProfissional(atividadeId: string, profissionalId: string): Promise<ConfiguracaoAtividade[]> {
+        return (await this.listar()).filter((item) => item.atividadeId === atividadeId && item.profissionalId === profissionalId)
+    }
+
     async buscarPorId(id: string): Promise<ConfiguracaoAtividade | null> {
         return (await this.listar()).find((item) => item.id === id) ?? null
     }

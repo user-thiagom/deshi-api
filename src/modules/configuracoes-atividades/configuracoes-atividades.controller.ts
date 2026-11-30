@@ -18,11 +18,14 @@ function tratarErro(error: unknown, reply: FastifyReply) {
     throw error
 }
 
-export async function consultarCamposController(request: FastifyRequest<{ Params: IdParams }>, reply: FastifyReply) {
+export async function consultarCamposController(request: FastifyRequest<{ Params: IdParams; Querystring: { incluirPadrao?: string } }>, reply: FastifyReply) {
     const params = idSchema.safeParse(request.params)
     if (!params.success) return reply.status(400).send({ message: 'UUID inválido.' })
     try {
-        return reply.status(200).send(await service.consultarCampos(params.data.id, request.user.userId))
+        const resultado = request.query.incluirPadrao === '1'
+            ? await service.consultarPrescricao(params.data.id, request.user.userId)
+            : await service.consultarCampos(params.data.id, request.user.userId)
+        return reply.status(200).send(resultado)
     } catch (error) {
         return tratarErro(error, reply)
     }

@@ -6,7 +6,7 @@ import { CriarConfiguracaoBody, DefinirCamposBody, IdParams } from './configurac
 
 export async function configuracaoAtividadeRoutes(server: FastifyInstance) {
     const protecao = { preHandler: [authenticate, authorizeProfile('PROFESSIONAL')] }
-    server.get<{ Params: IdParams }>('/atividades/:id/campos-configuracao', protecao, consultarCamposController)
+    server.get<{ Params: IdParams; Querystring: { incluirPadrao?: string } }>('/atividades/:id/campos-configuracao', protecao, consultarCamposController)
     server.post<{ Params: IdParams; Body: DefinirCamposBody }>('/atividades/:id/campos-configuracao', protecao, definirCamposController)
     server.post<{ Params: IdParams; Body: CriarConfiguracaoBody }>('/atividades/:id/configuracoes', protecao, criarConfiguracaoController)
     server.get<{ Params: IdParams }>('/configuracoes-atividades/:id', protecao, buscarConfiguracaoController)
