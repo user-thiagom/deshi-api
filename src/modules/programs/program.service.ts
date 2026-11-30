@@ -117,16 +117,13 @@ export class ProgramService {
             orders.add(activityData.order)
 
             const activity = await this.catalogRepository.findActivity(activityData.activityId)
-            if (!activity) {
+            if (!activity || (activity.origem === 'PERSONALIZADA' && activity.profissionalId !== professionalId)) {
                 throw new ProgramResourceNotFoundError(`Atividade '${activityData.activityId}' não encontrada.`)
             }
             if (activity.modalidadeId !== data.modalityId) {
                 throw new InvalidProgramDataError(
                     `Atividade '${activityData.activityId}' não pertence à modalidade informada.`
                 )
-            }
-            if (activity.origem === 'PERSONALIZADA' && activity.profissionalId !== professionalId) {
-                throw new ProgramResourceNotFoundError(`Atividade '${activityData.activityId}' não encontrada.`)
             }
 
             if (activityData.prescribed !== undefined) {
@@ -162,11 +159,8 @@ export class ProgramService {
         data: UpdateProgramBody
     ): Promise<Program> {
         const currentProgram = await this.programRepository.findById(programId)
-        if (!currentProgram) {
+        if (!currentProgram || currentProgram.professionalId !== professionalId) {
             throw new ProgramResourceNotFoundError('Programa não encontrado.')
-        }
-        if (currentProgram.professionalId !== professionalId) {
-            throw new ProgramNotOwnedError()
         }
         if (data.studentId !== currentProgram.studentId) {
             throw new ProgramNotOwnedError()
