@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { authenticate } from '../../shared/auth/authenticate.js'
 import { authorizeProfile } from '../../shared/auth/authorize-profile.js'
 import { prisma } from '../../shared/database/prisma.js'
+import { internalErrorHandler } from '../../shared/http/internal-error.js'
 import { PrismaProgramCatalogRepository } from '../../shared/database/repositories.js'
 import { programIdParamsSchema } from '../programs/program.schema.js'
 import { templateController } from '../workout-templates/workout-template.controller.js'
@@ -12,7 +13,10 @@ import { PrescriptionProfileService } from './prescription-profile.service.js'
 const service = new PrescriptionProfileService(new PrescriptionProfileRepository(prisma), new PrismaProgramCatalogRepository())
 
 export async function prescriptionProfileRoutes(server: FastifyInstance) {
-    const guard = { preHandler: [authenticate, authorizeProfile('PROFESSIONAL')] }
+    const guard = {
+        preHandler: [authenticate, authorizeProfile('PROFESSIONAL')],
+        errorHandler: internalErrorHandler('Não foi possível concluir a operação com o perfil de prescrição. Tente novamente.')
+    }
     const handle = (status: number, action: Parameters<typeof templateController>[1]) =>
         templateController(status, action, 'Dados do perfil inválidos.')
 

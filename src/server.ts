@@ -47,7 +47,7 @@ function isLocalFrontendOrigin(origin: string): boolean {
 
 await initializeData()
 
-const server = fastify()
+const server = fastify({ logger: { level: 'error' } })
 
 server.addHook('onClose', async () => {
   await prisma.$disconnect()

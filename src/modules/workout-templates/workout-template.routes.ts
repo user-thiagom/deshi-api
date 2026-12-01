@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { authenticate } from '../../shared/auth/authenticate.js'
 import { authorizeProfile } from '../../shared/auth/authorize-profile.js'
 import { prisma } from '../../shared/database/prisma.js'
+import { internalErrorHandler } from '../../shared/http/internal-error.js'
 import { PrismaProgramCatalogRepository } from '../../shared/database/repositories.js'
 import { ConfiguracaoError } from '../configuracoes-atividades/configuracoes-atividades.errors.js'
 import { programIdParamsSchema } from '../programs/program.schema.js'
@@ -14,7 +15,10 @@ import { templateController } from './workout-template.controller.js'
 const service = new WorkoutTemplateService(new WorkoutTemplateRepository(prisma), new PrismaProgramCatalogRepository())
 
 export async function workoutTemplateRoutes(server: FastifyInstance) {
-    const guard = { preHandler: [authenticate, authorizeProfile('PROFESSIONAL')] }
+    const guard = {
+        preHandler: [authenticate, authorizeProfile('PROFESSIONAL')],
+        errorHandler: internalErrorHandler('Não foi possível concluir a operação com o modelo. Tente novamente.')
+    }
 
     server.get('/modelos-treino/oficiais', guard, templateController(200, () =>
         officialTemplates.map(({ atividades, ...summary }) => ({ ...summary, quantidadeAtividades: atividades.length }))))

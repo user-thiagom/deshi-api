@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify'
 import { authenticate } from '../../shared/auth/authenticate.js'
 import { authorizeProfile } from '../../shared/auth/authorize-profile.js'
+import { internalErrorHandler } from '../../shared/http/internal-error.js'
 import { atualizarAtividadeController, criarAtividadeController, listarAtividadesController, personalizarAtividadeController } from './atividades.controller.js'
 import { AtualizarAtividadeBody, CriarAtividadeBody, ListarAtividadesQuery, PersonalizarAtividadeBody } from './atividades.schema.js'
 
@@ -18,6 +19,7 @@ export async function atividadeRoutes(server: FastifyInstance) {
     }, personalizarAtividadeController)
 
     server.put<{ Params: { id: string }; Body: AtualizarAtividadeBody }>('/atividades/:id', {
-        preHandler: [authenticate, authorizeProfile('PROFESSIONAL')]
+        preHandler: [authenticate, authorizeProfile('PROFESSIONAL')],
+        errorHandler: internalErrorHandler('Não foi possível atualizar a atividade. Tente novamente.')
     }, atualizarAtividadeController)
 }
