@@ -1,0 +1,778 @@
+[
+  {
+    "id": "b73623c5-3a4d-5ea5-aa6d-a2f2dceb6151",
+    "nome": "Gato-vaca",
+    "descricao": "Alterne a mobilização da coluna em quatro apoios, acompanhando a respiração.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000002",
+    "campos": [
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": true
+      },
+      {
+        "chave": "quantidade",
+        "tipo": "inteiro",
+        "unidade": "unidades",
+        "min": 1,
+        "max": 10000,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "6091fd96-4416-5f93-8af0-7c6821e13749",
+    "nome": "Postura do corredor",
+    "descricao": "Sustente uma passada baixa, com apoio estável e quadril voltado para frente.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000002",
+    "campos": [
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": true
+      }
+    ]
+  },
+  {
+    "id": "4e0000be-e1c4-5f03-8fc0-266696b2ed86",
+    "nome": "Postura da cadeira",
+    "descricao": "Flexione quadris e joelhos com os pés apoiados e sustente a postura.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000002",
+    "campos": [
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": true
+      }
+    ]
+  },
+  {
+    "id": "64b8f7ef-2883-52f5-91ae-1147f240dae3",
+    "nome": "Postura da criança",
+    "descricao": "A partir dos joelhos, apoie o tronco à frente mantendo a respiração tranquila.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000002",
+    "campos": [
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": true
+      }
+    ]
+  },
+  {
+    "id": "843c9034-1d34-5c0c-a76e-60ee3774d8ff",
+    "nome": "Sombra de boxe",
+    "descricao": "Pratique golpes e deslocamentos sem alvo físico.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000004",
+    "campos": [
+      {
+        "chave": "rounds",
+        "tipo": "inteiro",
+        "unidade": "rounds",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoRoundSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 3600,
+        "obrigatorio": true
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "6a8ced4b-1c21-517d-a636-95ed2ae867a8",
+    "nome": "Combinação jab-direto",
+    "descricao": "Alterne jab e direto, mantendo a guarda entre as repetições.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000004",
+    "campos": [
+      {
+        "chave": "rounds",
+        "tipo": "inteiro",
+        "unidade": "rounds",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoRoundSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 3600,
+        "obrigatorio": true
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "2cb22103-db04-59d7-bd99-525caeb64587",
+    "nome": "Esquiva lateral",
+    "descricao": "Desloque a cabeça lateralmente de forma controlada, sem perder a base.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000004",
+    "campos": [
+      {
+        "chave": "rounds",
+        "tipo": "inteiro",
+        "unidade": "rounds",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoRoundSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 3600,
+        "obrigatorio": true
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "f7b5e7e9-ea03-57b6-a04e-9859a35b2f65",
+    "nome": "Deslocamento em guarda",
+    "descricao": "Avance, recue e mude de direção mantendo a posição de guarda.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000004",
+    "campos": [
+      {
+        "chave": "rounds",
+        "tipo": "inteiro",
+        "unidade": "rounds",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoRoundSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 3600,
+        "obrigatorio": true
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "20dfdf53-ce09-5c30-a7c3-142a39f113fd",
+    "nome": "Saco: jab e direto",
+    "descricao": "Pratique a sequência jab-direto em saco de treino, recuperando a guarda.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000004",
+    "campos": [
+      {
+        "chave": "rounds",
+        "tipo": "inteiro",
+        "unidade": "rounds",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoRoundSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 3600,
+        "obrigatorio": true
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "94fd0b3d-4f23-5664-911a-256037717c69",
+    "nome": "Teep",
+    "descricao": "Execute o chute frontal em alvo de treino e recupere a base.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000003",
+    "campos": [
+      {
+        "chave": "rounds",
+        "tipo": "inteiro",
+        "unidade": "rounds",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoRoundSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 3600,
+        "obrigatorio": true
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "cb4beb47-5df4-5f8d-b896-f1446692adcd",
+    "nome": "Cotovelada horizontal",
+    "descricao": "Pratique a trajetória horizontal do cotovelo em aparador apropriado.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000003",
+    "campos": [
+      {
+        "chave": "rounds",
+        "tipo": "inteiro",
+        "unidade": "rounds",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoRoundSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 3600,
+        "obrigatorio": true
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "85e34bbd-8b7b-55bf-bc37-a6bf71063af7",
+    "nome": "Defesa de chute (check)",
+    "descricao": "Eleve a perna de defesa e retorne à base controladamente.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000003",
+    "campos": [
+      {
+        "chave": "rounds",
+        "tipo": "inteiro",
+        "unidade": "rounds",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoRoundSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 3600,
+        "obrigatorio": true
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "90010f60-989d-53f0-87e2-794bbc801c96",
+    "nome": "Combinação de teep e chute circular",
+    "descricao": "Alterne o chute frontal e o circular com recuperação da base.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000003",
+    "campos": [
+      {
+        "chave": "rounds",
+        "tipo": "inteiro",
+        "unidade": "rounds",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoRoundSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 3600,
+        "obrigatorio": true
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "d25aa81a-1323-5598-ade6-39a08fb1def8",
+    "nome": "Crawl de resistência",
+    "descricao": "Nade crawl contínuo e registre a distância e a duração do percurso.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000006",
+    "campos": [
+      {
+        "chave": "distanciaMetros",
+        "tipo": "decimal",
+        "unidade": "m",
+        "min": 0.01,
+        "max": 100000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": true
+      }
+    ]
+  },
+  {
+    "id": "07d4a4ec-811b-52b1-bc4b-93bbbad8a39d",
+    "nome": "Nado peito",
+    "descricao": "Sincronize a braçada, a pernada e o deslize ao nadar peito.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000006",
+    "campos": [
+      {
+        "chave": "distanciaMetros",
+        "tipo": "decimal",
+        "unidade": "m",
+        "min": 0.01,
+        "max": 100000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": true
+      }
+    ]
+  },
+  {
+    "id": "3d031ea8-3ee9-5194-9f39-f3eab070a374",
+    "nome": "Educativo de crawl com prancha",
+    "descricao": "Pratique a pernada de crawl com apoio de prancha.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000006",
+    "campos": [
+      {
+        "chave": "distanciaMetros",
+        "tipo": "decimal",
+        "unidade": "m",
+        "min": 0.01,
+        "max": 100000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "fb5ee718-51be-587b-9227-d061c6da5fcb",
+    "nome": "Crawl com respiração bilateral",
+    "descricao": "Treine a respiração alternada durante o crawl.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000006",
+    "campos": [
+      {
+        "chave": "distanciaMetros",
+        "tipo": "decimal",
+        "unidade": "m",
+        "min": 0.01,
+        "max": 100000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "0e93a6fc-714e-520d-a391-60d971aaf69e",
+    "nome": "Tiro de crawl",
+    "descricao": "Repita percursos de crawl com descanso entre as séries.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000006",
+    "campos": [
+      {
+        "chave": "series",
+        "tipo": "inteiro",
+        "unidade": "series",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "distanciaMetros",
+        "tipo": "decimal",
+        "unidade": "m",
+        "min": 0.01,
+        "max": 100000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": false
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "a9d17536-64b7-5d89-85df-bcbedab8cba7",
+    "nome": "Backhand",
+    "descricao": "Pratique a devolução de revés e retorne à posição de espera.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000005",
+    "campos": [
+      {
+        "chave": "quantidade",
+        "tipo": "inteiro",
+        "unidade": "unidades",
+        "min": 1,
+        "max": 10000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": false
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "879f086a-5d49-5e20-a857-96b0b7a42c64",
+    "nome": "Voleio",
+    "descricao": "Pratique a batida antes do quique, recuperando a posição a cada bola.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000005",
+    "campos": [
+      {
+        "chave": "quantidade",
+        "tipo": "inteiro",
+        "unidade": "unidades",
+        "min": 1,
+        "max": 10000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": false
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "a29998f0-a42b-5321-a560-169008a40e86",
+    "nome": "Deslocamento lateral no tênis",
+    "descricao": "Alterne deslocamento lateral e recuperação da posição central.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000005",
+    "campos": [
+      {
+        "chave": "quantidade",
+        "tipo": "inteiro",
+        "unidade": "unidades",
+        "min": 1,
+        "max": 10000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": false
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "ebfee78e-f80b-563a-8d7f-ddbff128c67a",
+    "nome": "Saque em alvos",
+    "descricao": "Direcione os saques a zonas marcadas e registre as tentativas.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000005",
+    "campos": [
+      {
+        "chave": "quantidade",
+        "tipo": "inteiro",
+        "unidade": "unidades",
+        "min": 1,
+        "max": 10000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 86400,
+        "obrigatorio": false
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "29727433-bf8b-5447-927a-d8355f50644d",
+    "nome": "Agachamento com peso corporal",
+    "descricao": "Execute o agachamento com movimento controlado e sem carga externa.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000007",
+    "campos": [
+      {
+        "chave": "series",
+        "tipo": "inteiro",
+        "unidade": "series",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "repeticoes",
+        "tipo": "inteiro",
+        "unidade": "repeticoes",
+        "min": 1,
+        "max": 1000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "c6130f1a-6b80-5dc9-ae2c-0fa6d28aa05d",
+    "nome": "Swing com kettlebell",
+    "descricao": "Use a extensão dos quadris para mover o kettlebell com controle.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000007",
+    "campos": [
+      {
+        "chave": "series",
+        "tipo": "inteiro",
+        "unidade": "series",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "repeticoes",
+        "tipo": "inteiro",
+        "unidade": "repeticoes",
+        "min": 1,
+        "max": 1000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "cargaKg",
+        "tipo": "decimal",
+        "unidade": "kg",
+        "min": 0,
+        "max": 1000,
+        "obrigatorio": false
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "f9fe2e6b-41ae-5e9e-a240-86560ca6ac0d",
+    "nome": "Passada alternada (CrossFit)",
+    "descricao": "Alterne passadas controladas, com carga opcional.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000007",
+    "campos": [
+      {
+        "chave": "series",
+        "tipo": "inteiro",
+        "unidade": "series",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "repeticoes",
+        "tipo": "inteiro",
+        "unidade": "repeticoes",
+        "min": 1,
+        "max": 1000,
+        "obrigatorio": true
+      },
+      {
+        "chave": "cargaKg",
+        "tipo": "decimal",
+        "unidade": "kg",
+        "min": 0,
+        "max": 1000,
+        "obrigatorio": false
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  },
+  {
+    "id": "053428fd-2ddf-5c4e-96c5-28c8b640ea44",
+    "nome": "Circuito de burpees e agachamentos",
+    "descricao": "Alterne os movimentos dentro de cada round e registre o total de movimentos realizados.",
+    "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000007",
+    "campos": [
+      {
+        "chave": "rounds",
+        "tipo": "inteiro",
+        "unidade": "rounds",
+        "min": 1,
+        "max": 100,
+        "obrigatorio": true
+      },
+      {
+        "chave": "duracaoRoundSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 1,
+        "max": 3600,
+        "obrigatorio": true
+      },
+      {
+        "chave": "quantidade",
+        "tipo": "inteiro",
+        "unidade": "unidades",
+        "min": 1,
+        "max": 10000,
+        "obrigatorio": false
+      },
+      {
+        "chave": "descansoSegundos",
+        "tipo": "duracao",
+        "unidade": "s",
+        "min": 0,
+        "max": 86400,
+        "obrigatorio": false
+      }
+    ]
+  }
+]

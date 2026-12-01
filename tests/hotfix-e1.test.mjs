@@ -39,6 +39,7 @@ globalThis.deshiPrisma = {
         return []
     } },
     activity: {
+        findMany: async () => [],
         findUnique: async () => ({ id: activity, name: 'Fixture', origin: 'PERSONALIZADA', professionalId: owner, modalityId: modality }),
         updateMany: async () => { writes++; return { count: 1 } }
     },
@@ -77,7 +78,10 @@ test('listas de modelos e perfis preservam falha, recuperação e permissões se
         method: 'POST', url: models, headers: { ...headers(owner), 'content-type': 'application/json' },
         payload: '{'
     })).statusCode, 400)
-    assert.equal((await get(models + '/oficiais')).statusCode, 200)
+    const official = await get(models + '/oficiais')
+    assert.equal(official.statusCode, 200)
+    assert.equal(official.json().length, 6)
+    assert.equal((await get(models + '/oficiais/boxe-tecnica')).statusCode, 404)
     assert.equal((await get(models + '/oficiais/inexistente')).statusCode, 404)
     assertFailure(await get(models), 503, 'Não foi possível concluir a operação com o modelo. Tente novamente.')
     assertFailure(await get(profiles), 503, 'Não foi possível concluir a operação com o perfil de prescrição. Tente novamente.')

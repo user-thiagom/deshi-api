@@ -319,12 +319,28 @@ function sessionActivityData(activity: SessionActivity, session: Session, index:
   }
 }
 
+export function sessionCreateData(s: Session) {
+  return {
+    id: s.id,
+    programId: s.programId,
+    programVersion: s.programVersion ?? null,
+    studentId: s.studentId,
+    professionalId: s.professionalId,
+    startedAt: s.startedAt,
+    pauseStartedAt: s.pauseStartedAt ?? null,
+    pausedDurationMs: s.pausedDurationMs == null ? null : BigInt(s.pausedDurationMs),
+    finishedAt: s.finishedAt ?? null,
+    status: s.status,
+    activities: { create: s.activities.map((activity, index) => sessionActivityData(activity, s, index)) }
+  }
+}
+
 export class PrismaSessionRepository implements SessionRepository {
   private include = { activities: { orderBy: { order: 'asc' } } }
   private original = new WeakMap<Session, Session>()
 
   async create(s: Session): Promise<Session> {
-    const r = await db.workoutSession.create({ data: { id: s.id, programId: s.programId, programVersion: s.programVersion ?? null, studentId: s.studentId, professionalId: s.professionalId, startedAt: s.startedAt, pauseStartedAt: s.pauseStartedAt ?? null, pausedDurationMs: s.pausedDurationMs == null ? null : BigInt(s.pausedDurationMs), finishedAt: s.finishedAt ?? null, status: s.status, activities: { create: s.activities.map((activity, index) => sessionActivityData(activity, s, index)) } }, include: this.include })
+    const r = await db.workoutSession.create({ data: sessionCreateData(s), include: this.include })
     return sessionMap(r)
   }
   async findById(id: string): Promise<Session | null> {
