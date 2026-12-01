@@ -2,7 +2,7 @@
   {
     "id": "crossfit-iniciantes",
     "nome": "Circuito funcional para iniciantes",
-    "descricao": "Movimentos sem carga para praticar a sequência.",
+    "descricao": "Comece com movimentos sem carga, pratique a extensão do quadril e conclua com rounds curtos.",
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000007",
     "atividades": [
       {
@@ -10,26 +10,45 @@
         "ordem": 1,
         "valores": {
           "series": 2,
-          "repeticoes": 8,
+          "repeticoes": 12,
+          "descansoSegundos": 30
+        }
+      },
+      {
+        "atividadeId": "f9fe2e6b-41ae-5e9e-a240-86560ca6ac0d",
+        "ordem": 2,
+        "valores": {
+          "series": 2,
+          "repeticoes": 10,
+          "descansoSegundos": 45
+        }
+      },
+      {
+        "atividadeId": "c6130f1a-6b80-5dc9-ae2c-0fa6d28aa05d",
+        "ordem": 3,
+        "valores": {
+          "series": 3,
+          "repeticoes": 12,
           "descansoSegundos": 60
         }
       },
       {
         "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000013",
-        "ordem": 2,
-        "valores": {
-          "series": 2,
-          "repeticoes": 5,
-          "descansoSegundos": 60
-        }
-      },
-      {
-        "atividadeId": "f9fe2e6b-41ae-5e9e-a240-86560ca6ac0d",
-        "ordem": 3,
+        "ordem": 4,
         "valores": {
           "series": 2,
           "repeticoes": 6,
           "descansoSegundos": 60
+        }
+      },
+      {
+        "atividadeId": "053428fd-2ddf-5c4e-96c5-28c8b640ea44",
+        "ordem": 5,
+        "valores": {
+          "rounds": 2,
+          "duracaoRoundSegundos": 60,
+          "descansoSegundos": 75,
+          "quantidade": 12
         }
       }
     ]
@@ -37,25 +56,53 @@
   {
     "id": "crossfit-resistencia",
     "nome": "Circuito de resistência",
-    "descricao": "Rounds de movimentos combinados seguidos de saltos.",
+    "descricao": "Prepare-se com agachamentos, saltos e swing antes do bloco principal de rounds.",
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000007",
     "atividades": [
       {
-        "atividadeId": "053428fd-2ddf-5c4e-96c5-28c8b640ea44",
+        "atividadeId": "29727433-bf8b-5447-927a-d8355f50644d",
         "ordem": 1,
         "valores": {
-          "rounds": 3,
-          "duracaoRoundSegundos": 60,
-          "descansoSegundos": 75
+          "series": 2,
+          "repeticoes": 12,
+          "descansoSegundos": 30
         }
       },
       {
         "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000014",
         "ordem": 2,
         "valores": {
-          "series": 2,
-          "repeticoes": 8,
+          "series": 3,
+          "repeticoes": 6,
           "descansoSegundos": 75
+        }
+      },
+      {
+        "atividadeId": "c6130f1a-6b80-5dc9-ae2c-0fa6d28aa05d",
+        "ordem": 3,
+        "valores": {
+          "series": 3,
+          "repeticoes": 10,
+          "descansoSegundos": 60
+        }
+      },
+      {
+        "atividadeId": "053428fd-2ddf-5c4e-96c5-28c8b640ea44",
+        "ordem": 4,
+        "valores": {
+          "rounds": 5,
+          "duracaoRoundSegundos": 90,
+          "descansoSegundos": 60,
+          "quantidade": 16
+        }
+      },
+      {
+        "atividadeId": "f9fe2e6b-41ae-5e9e-a240-86560ca6ac0d",
+        "ordem": 5,
+        "valores": {
+          "series": 2,
+          "repeticoes": 10,
+          "descansoSegundos": 45
         }
       }
     ]
@@ -67,12 +114,12 @@
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000007",
     "atividades": [
       {
-        "atividadeId": "c6130f1a-6b80-5dc9-ae2c-0fa6d28aa05d",
+        "atividadeId": "29727433-bf8b-5447-927a-d8355f50644d",
         "ordem": 1,
         "valores": {
-          "series": 3,
-          "repeticoes": 8,
-          "descansoSegundos": 90
+          "series": 2,
+          "repeticoes": 15,
+          "descansoSegundos": 35
         }
       },
       {
@@ -80,17 +127,35 @@
         "ordem": 2,
         "valores": {
           "series": 3,
+          "repeticoes": 10,
+          "descansoSegundos": 55
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000014",
+        "ordem": 3,
+        "valores": {
+          "series": 3,
           "repeticoes": 6,
-          "descansoSegundos": 90
+          "descansoSegundos": 75
+        }
+      },
+      {
+        "atividadeId": "c6130f1a-6b80-5dc9-ae2c-0fa6d28aa05d",
+        "ordem": 4,
+        "valores": {
+          "series": 3,
+          "repeticoes": 10,
+          "descansoSegundos": 65
         }
       },
       {
         "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000013",
-        "ordem": 3,
+        "ordem": 5,
         "valores": {
           "series": 2,
-          "repeticoes": 6,
-          "descansoSegundos": 60
+          "repeticoes": 8,
+          "descansoSegundos": 55
         }
       }
     ]
@@ -102,30 +167,57 @@
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000004",
     "atividades": [
       {
-        "atividadeId": "843c9034-1d34-5c0c-a76e-60ee3774d8ff",
+        "atividadeId": "f7b5e7e9-ea03-57b6-a04e-9859a35b2f65",
         "ordem": 1,
         "valores": {
           "rounds": 2,
-          "duracaoRoundSegundos": 75,
-          "descansoSegundos": 60
+          "duracaoRoundSegundos": 60,
+          "descansoSegundos": 45
         }
       },
       {
         "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000007",
         "ordem": 2,
         "valores": {
-          "rounds": 2,
-          "duracaoRoundSegundos": 60,
-          "descansoSegundos": 60
+          "rounds": 3,
+          "duracaoRoundSegundos": 75,
+          "descansoSegundos": 45
         }
       },
       {
         "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000008",
         "ordem": 3,
         "valores": {
-          "rounds": 2,
-          "duracaoRoundSegundos": 60,
+          "rounds": 3,
+          "duracaoRoundSegundos": 75,
           "descansoSegundos": 60
+        }
+      },
+      {
+        "atividadeId": "2cb22103-db04-59d7-bd99-525caeb64587",
+        "ordem": 4,
+        "valores": {
+          "rounds": 2,
+          "duracaoRoundSegundos": 75,
+          "descansoSegundos": 45
+        }
+      },
+      {
+        "atividadeId": "6a8ced4b-1c21-517d-a636-95ed2ae867a8",
+        "ordem": 5,
+        "valores": {
+          "rounds": 3,
+          "duracaoRoundSegundos": 100,
+          "descansoSegundos": 75
+        }
+      },
+      {
+        "atividadeId": "843c9034-1d34-5c0c-a76e-60ee3774d8ff",
+        "ordem": 6,
+        "valores": {
+          "rounds": 2,
+          "duracaoRoundSegundos": 90,
+          "descansoSegundos": 45
         }
       }
     ]
@@ -140,9 +232,9 @@
         "atividadeId": "f7b5e7e9-ea03-57b6-a04e-9859a35b2f65",
         "ordem": 1,
         "valores": {
-          "rounds": 2,
+          "rounds": 3,
           "duracaoRoundSegundos": 60,
-          "descansoSegundos": 60
+          "descansoSegundos": 45
         }
       },
       {
@@ -150,8 +242,8 @@
         "ordem": 2,
         "valores": {
           "rounds": 2,
-          "duracaoRoundSegundos": 60,
-          "descansoSegundos": 60
+          "duracaoRoundSegundos": 75,
+          "descansoSegundos": 45
         }
       },
       {
@@ -159,8 +251,17 @@
         "ordem": 3,
         "valores": {
           "rounds": 3,
-          "duracaoRoundSegundos": 75,
+          "duracaoRoundSegundos": 90,
           "descansoSegundos": 60
+        }
+      },
+      {
+        "atividadeId": "843c9034-1d34-5c0c-a76e-60ee3774d8ff",
+        "ordem": 4,
+        "valores": {
+          "rounds": 2,
+          "duracaoRoundSegundos": 90,
+          "descansoSegundos": 45
         }
       }
     ]
@@ -177,16 +278,43 @@
         "valores": {
           "rounds": 2,
           "duracaoRoundSegundos": 90,
-          "descansoSegundos": 75
+          "descansoSegundos": 60
+        }
+      },
+      {
+        "atividadeId": "f7b5e7e9-ea03-57b6-a04e-9859a35b2f65",
+        "ordem": 2,
+        "valores": {
+          "rounds": 2,
+          "duracaoRoundSegundos": 60,
+          "descansoSegundos": 45
         }
       },
       {
         "atividadeId": "20dfdf53-ce09-5c30-a7c3-142a39f113fd",
-        "ordem": 2,
+        "ordem": 3,
         "valores": {
           "rounds": 4,
           "duracaoRoundSegundos": 120,
           "descansoSegundos": 90
+        }
+      },
+      {
+        "atividadeId": "6a8ced4b-1c21-517d-a636-95ed2ae867a8",
+        "ordem": 4,
+        "valores": {
+          "rounds": 3,
+          "duracaoRoundSegundos": 90,
+          "descansoSegundos": 75
+        }
+      },
+      {
+        "atividadeId": "2cb22103-db04-59d7-bd99-525caeb64587",
+        "ordem": 5,
+        "valores": {
+          "rounds": 2,
+          "duracaoRoundSegundos": 60,
+          "descansoSegundos": 45
         }
       }
     ]
@@ -201,27 +329,45 @@
         "atividadeId": "94fd0b3d-4f23-5664-911a-256037717c69",
         "ordem": 1,
         "valores": {
-          "rounds": 2,
-          "duracaoRoundSegundos": 60,
+          "rounds": 3,
+          "duracaoRoundSegundos": 75,
+          "descansoSegundos": 45
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000005",
+        "ordem": 2,
+        "valores": {
+          "rounds": 3,
+          "duracaoRoundSegundos": 90,
+          "descansoSegundos": 60
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000006",
+        "ordem": 3,
+        "valores": {
+          "rounds": 3,
+          "duracaoRoundSegundos": 75,
           "descansoSegundos": 60
         }
       },
       {
         "atividadeId": "85e34bbd-8b7b-55bf-bc37-a6bf71063af7",
-        "ordem": 2,
+        "ordem": 4,
         "valores": {
           "rounds": 2,
           "duracaoRoundSegundos": 60,
-          "descansoSegundos": 60
+          "descansoSegundos": 45
         }
       },
       {
-        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000005",
-        "ordem": 3,
+        "atividadeId": "90010f60-989d-53f0-87e2-794bbc801c96",
+        "ordem": 5,
         "valores": {
-          "rounds": 2,
-          "duracaoRoundSegundos": 60,
-          "descansoSegundos": 60
+          "rounds": 3,
+          "duracaoRoundSegundos": 90,
+          "descansoSegundos": 75
         }
       }
     ]
@@ -233,21 +379,39 @@
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000003",
     "atividades": [
       {
-        "atividadeId": "cb4beb47-5df4-5f8d-b896-f1446692adcd",
+        "atividadeId": "94fd0b3d-4f23-5664-911a-256037717c69",
         "ordem": 1,
         "valores": {
           "rounds": 2,
-          "duracaoRoundSegundos": 60,
+          "duracaoRoundSegundos": 75,
+          "descansoSegundos": 45
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000005",
+        "ordem": 2,
+        "valores": {
+          "rounds": 2,
+          "duracaoRoundSegundos": 90,
           "descansoSegundos": 60
         }
       },
       {
         "atividadeId": "90010f60-989d-53f0-87e2-794bbc801c96",
-        "ordem": 2,
+        "ordem": 3,
         "valores": {
-          "rounds": 3,
-          "duracaoRoundSegundos": 75,
+          "rounds": 4,
+          "duracaoRoundSegundos": 90,
           "descansoSegundos": 75
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000006",
+        "ordem": 4,
+        "valores": {
+          "rounds": 2,
+          "duracaoRoundSegundos": 75,
+          "descansoSegundos": 60
         }
       }
     ]
@@ -259,17 +423,44 @@
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000003",
     "atividades": [
       {
-        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000006",
+        "atividadeId": "94fd0b3d-4f23-5664-911a-256037717c69",
         "ordem": 1,
         "valores": {
-          "rounds": 3,
-          "duracaoRoundSegundos": 90,
-          "descansoSegundos": 90
+          "rounds": 2,
+          "duracaoRoundSegundos": 60,
+          "descansoSegundos": 45
+        }
+      },
+      {
+        "atividadeId": "85e34bbd-8b7b-55bf-bc37-a6bf71063af7",
+        "ordem": 2,
+        "valores": {
+          "rounds": 2,
+          "duracaoRoundSegundos": 75,
+          "descansoSegundos": 60
         }
       },
       {
         "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000005",
-        "ordem": 2,
+        "ordem": 3,
+        "valores": {
+          "rounds": 4,
+          "duracaoRoundSegundos": 100,
+          "descansoSegundos": 75
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000006",
+        "ordem": 4,
+        "valores": {
+          "rounds": 3,
+          "duracaoRoundSegundos": 90,
+          "descansoSegundos": 75
+        }
+      },
+      {
+        "atividadeId": "90010f60-989d-53f0-87e2-794bbc801c96",
+        "ordem": 5,
         "valores": {
           "rounds": 3,
           "duracaoRoundSegundos": 120,
@@ -285,17 +476,33 @@
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000006",
     "atividades": [
       {
-        "atividadeId": "3d031ea8-3ee9-5194-9f39-f3eab070a374",
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000011",
         "ordem": 1,
         "valores": {
-          "distanciaMetros": 100
+          "distanciaMetros": 150
+        }
+      },
+      {
+        "atividadeId": "3d031ea8-3ee9-5194-9f39-f3eab070a374",
+        "ordem": 2,
+        "valores": {
+          "distanciaMetros": 100,
+          "duracaoSegundos": 240
         }
       },
       {
         "atividadeId": "fb5ee718-51be-587b-9227-d061c6da5fcb",
-        "ordem": 2,
+        "ordem": 3,
         "valores": {
-          "distanciaMetros": 200
+          "distanciaMetros": 200,
+          "duracaoSegundos": 420
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000012",
+        "ordem": 4,
+        "valores": {
+          "distanciaMetros": 100
         }
       }
     ]
@@ -303,20 +510,43 @@
   {
     "id": "natacao-resistencia",
     "nome": "Resistência na água",
-    "descricao": "Crawl contínuo e um percurso de costas.",
+    "descricao": "Aquecimento e técnica com prancha antes do crawl contínuo, do nado peito e da soltura de costas.",
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000006",
     "atividades": [
       {
-        "atividadeId": "d25aa81a-1323-5598-ade6-39a08fb1def8",
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000011",
         "ordem": 1,
         "valores": {
-          "distanciaMetros": 600,
-          "duracaoSegundos": 960
+          "distanciaMetros": 200
+        }
+      },
+      {
+        "atividadeId": "3d031ea8-3ee9-5194-9f39-f3eab070a374",
+        "ordem": 2,
+        "valores": {
+          "distanciaMetros": 100,
+          "duracaoSegundos": 240
+        }
+      },
+      {
+        "atividadeId": "d25aa81a-1323-5598-ade6-39a08fb1def8",
+        "ordem": 3,
+        "valores": {
+          "distanciaMetros": 1000,
+          "duracaoSegundos": 1500
+        }
+      },
+      {
+        "atividadeId": "07d4a4ec-811b-52b1-bc4b-93bbbad8a39d",
+        "ordem": 4,
+        "valores": {
+          "distanciaMetros": 200,
+          "duracaoSegundos": 420
         }
       },
       {
         "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000012",
-        "ordem": 2,
+        "ordem": 5,
         "valores": {
           "distanciaMetros": 100
         }
@@ -333,24 +563,30 @@
         "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000011",
         "ordem": 1,
         "valores": {
+          "distanciaMetros": 250
+        }
+      },
+      {
+        "atividadeId": "3d031ea8-3ee9-5194-9f39-f3eab070a374",
+        "ordem": 2,
+        "valores": {
           "distanciaMetros": 100
         }
       },
       {
         "atividadeId": "0e93a6fc-714e-520d-a391-60d971aaf69e",
-        "ordem": 2,
+        "ordem": 3,
         "valores": {
-          "series": 4,
           "distanciaMetros": 50,
-          "descansoSegundos": 45
+          "series": 5,
+          "descansoSegundos": 40
         }
       },
       {
-        "atividadeId": "07d4a4ec-811b-52b1-bc4b-93bbbad8a39d",
-        "ordem": 3,
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000012",
+        "ordem": 4,
         "valores": {
-          "distanciaMetros": 100,
-          "duracaoSegundos": 240
+          "distanciaMetros": 150
         }
       }
     ]
@@ -362,24 +598,43 @@
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000005",
     "atividades": [
       {
-        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000010",
+        "atividadeId": "a29998f0-a42b-5321-a560-169008a40e86",
         "ordem": 1,
         "valores": {
-          "quantidade": 24
+          "quantidade": 30,
+          "duracaoSegundos": 240
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000010",
+        "ordem": 2,
+        "valores": {
+          "quantidade": 36,
+          "duracaoSegundos": 360
         }
       },
       {
         "atividadeId": "a9d17536-64b7-5d89-85df-bcbedab8cba7",
-        "ordem": 2,
+        "ordem": 3,
         "valores": {
-          "quantidade": 24
+          "quantidade": 30,
+          "duracaoSegundos": 360
         }
       },
       {
         "atividadeId": "879f086a-5d49-5e20-a857-96b0b7a42c64",
-        "ordem": 3,
+        "ordem": 4,
         "valores": {
-          "quantidade": 16
+          "quantidade": 24,
+          "duracaoSegundos": 300
+        }
+      },
+      {
+        "atividadeId": "ebfee78e-f80b-563a-8d7f-ddbff128c67a",
+        "ordem": 5,
+        "valores": {
+          "quantidade": 16,
+          "duracaoSegundos": 240
         }
       }
     ]
@@ -391,17 +646,34 @@
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000005",
     "atividades": [
       {
-        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000009",
+        "atividadeId": "a29998f0-a42b-5321-a560-169008a40e86",
         "ordem": 1,
         "valores": {
-          "quantidade": 20
+          "quantidade": 24,
+          "duracaoSegundos": 240
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000009",
+        "ordem": 2,
+        "valores": {
+          "quantidade": 48
         }
       },
       {
         "atividadeId": "ebfee78e-f80b-563a-8d7f-ddbff128c67a",
-        "ordem": 2,
+        "ordem": 3,
         "valores": {
-          "quantidade": 30
+          "quantidade": 24,
+          "duracaoSegundos": 360
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000010",
+        "ordem": 4,
+        "valores": {
+          "quantidade": 24,
+          "duracaoSegundos": 240
         }
       }
     ]
@@ -416,21 +688,32 @@
         "atividadeId": "a29998f0-a42b-5321-a560-169008a40e86",
         "ordem": 1,
         "valores": {
-          "quantidade": 12
+          "quantidade": 36,
+          "duracaoSegundos": 300
+        }
+      },
+      {
+        "atividadeId": "a9d17536-64b7-5d89-85df-bcbedab8cba7",
+        "ordem": 2,
+        "valores": {
+          "quantidade": 24,
+          "duracaoSegundos": 300
         }
       },
       {
         "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000010",
-        "ordem": 2,
+        "ordem": 3,
         "valores": {
-          "quantidade": 20
+          "quantidade": 32,
+          "duracaoSegundos": 300
         }
       },
       {
         "atividadeId": "879f086a-5d49-5e20-a857-96b0b7a42c64",
-        "ordem": 3,
+        "ordem": 4,
         "valores": {
-          "quantidade": 20
+          "quantidade": 24,
+          "duracaoSegundos": 240
         }
       }
     ]
@@ -445,21 +728,44 @@
         "atividadeId": "b73623c5-3a4d-5ea5-aa6d-a2f2dceb6151",
         "ordem": 1,
         "valores": {
-          "duracaoSegundos": 150
+          "duracaoSegundos": 150,
+          "quantidade": 8
         }
       },
       {
         "atividadeId": "6091fd96-4416-5f93-8af0-7c6821e13749",
         "ordem": 2,
         "valores": {
+          "duracaoSegundos": 180
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000004",
+        "ordem": 3,
+        "valores": {
+          "duracaoSegundos": 660,
+          "quantidade": 6
+        }
+      },
+      {
+        "atividadeId": "4e0000be-e1c4-5f03-8fc0-266696b2ed86",
+        "ordem": 4,
+        "valores": {
+          "duracaoSegundos": 90
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000003",
+        "ordem": 5,
+        "valores": {
           "duracaoSegundos": 120
         }
       },
       {
         "atividadeId": "64b8f7ef-2883-52f5-91ae-1147f240dae3",
-        "ordem": 3,
+        "ordem": 6,
         "valores": {
-          "duracaoSegundos": 180
+          "duracaoSegundos": 240
         }
       }
     ]
@@ -471,17 +777,47 @@
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000002",
     "atividades": [
       {
-        "atividadeId": "4e0000be-e1c4-5f03-8fc0-266696b2ed86",
+        "atividadeId": "b73623c5-3a4d-5ea5-aa6d-a2f2dceb6151",
         "ordem": 1,
         "valores": {
-          "duracaoSegundos": 90
+          "duracaoSegundos": 120,
+          "quantidade": 6
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000004",
+        "ordem": 2,
+        "valores": {
+          "duracaoSegundos": 420,
+          "quantidade": 4
+        }
+      },
+      {
+        "atividadeId": "4e0000be-e1c4-5f03-8fc0-266696b2ed86",
+        "ordem": 3,
+        "valores": {
+          "duracaoSegundos": 150
         }
       },
       {
         "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000003",
-        "ordem": 2,
+        "ordem": 4,
+        "valores": {
+          "duracaoSegundos": 240
+        }
+      },
+      {
+        "atividadeId": "6091fd96-4416-5f93-8af0-7c6821e13749",
+        "ordem": 5,
         "valores": {
           "duracaoSegundos": 120
+        }
+      },
+      {
+        "atividadeId": "64b8f7ef-2883-52f5-91ae-1147f240dae3",
+        "ordem": 6,
+        "valores": {
+          "duracaoSegundos": 180
         }
       }
     ]
@@ -493,25 +829,47 @@
     "modalidadeId": "d1b10e90-8d5c-4ad3-9d68-000000000002",
     "atividades": [
       {
-        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000004",
+        "atividadeId": "b73623c5-3a4d-5ea5-aa6d-a2f2dceb6151",
         "ordem": 1,
         "valores": {
-          "duracaoSegundos": 240,
-          "quantidade": 4
+          "duracaoSegundos": 120,
+          "quantidade": 6
         }
       },
       {
-        "atividadeId": "b73623c5-3a4d-5ea5-aa6d-a2f2dceb6151",
+        "atividadeId": "6091fd96-4416-5f93-8af0-7c6821e13749",
         "ordem": 2,
+        "valores": {
+          "duracaoSegundos": 90
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000004",
+        "ordem": 3,
+        "valores": {
+          "duracaoSegundos": 360,
+          "quantidade": 3
+        }
+      },
+      {
+        "atividadeId": "4e0000be-e1c4-5f03-8fc0-266696b2ed86",
+        "ordem": 4,
+        "valores": {
+          "duracaoSegundos": 75
+        }
+      },
+      {
+        "atividadeId": "a7101d90-8d5c-4ad3-9d68-000000000003",
+        "ordem": 5,
         "valores": {
           "duracaoSegundos": 120
         }
       },
       {
         "atividadeId": "64b8f7ef-2883-52f5-91ae-1147f240dae3",
-        "ordem": 3,
+        "ordem": 6,
         "valores": {
-          "duracaoSegundos": 120
+          "duracaoSegundos": 180
         }
       }
     ]

@@ -212,3 +212,5 @@ export async function runDemo(prisma, files, url, options) {
             scenarios: plan.scenarios }
     }, { timeout: 45000 })
 }
+
+export { target as identifyDemoTarget }
