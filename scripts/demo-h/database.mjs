@@ -160,12 +160,14 @@ function compare(plan, current, media, assetOrigin) {
             changes.push({ group: key, id, before, after })
         }
     }
-    for (const { id, file } of media) {
+    return [...changes, ...mediaChanges(current, media, assetOrigin)]
+}
+
+function mediaChanges(current, media, assetOrigin) {
+    return media.flatMap(({ id, file }) => {
         const before = current.media.get(id)
-        if (before.mediaUrl?.trim()) continue
-        changes.push({ group: 'media', id, before, after: { mediaUrl: catalogUrl(file, assetOrigin) } })
-    }
-    return changes
+        return before.mediaUrl?.trim() ? [] : [{ group: 'media', id, before, after: { mediaUrl: catalogUrl(file, assetOrigin) } }]
+    })
 }
 
 function reversal(journal, plan, current, media, assetOrigin) {
@@ -236,5 +238,42 @@ export async function runExpansion(prisma, database, options, plan, media) {
         if (writing) await persist(tx, changes)
         return { baseDate, destination: target.confirmation, mode: options.mode, ...report,
             pendingOrWritten: Object.fromEntries(Object.keys(groups).map(key => [key, changes.filter(item => item.group === key).length])) }
+    }, { isolationLevel: writing ? 'Serializable' : 'RepeatableRead', timeout: 45000 })
+}
+
+
+// O complemento só lê a identidade do catálogo e escreve URLs vazias dos IDs revisados.
+export async function runMediaOnly(prisma, database, options, media) {
+    if (!media.length || new Set(ids(media)).size !== media.length) throw new DemoError('O manifesto do complemento está vazio ou tem IDs duplicados.')
+    const writing = options.mode !== 'dry-run'
+    return prisma.$transaction(async tx => {
+        if (writing) await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(60201130)`
+        else await tx.$executeRaw`SET TRANSACTION READ ONLY`
+        const target = await identifyDemoTarget(tx, database)
+        if (writing && options.confirmTarget !== target.confirmation) throw new DemoError('O destino diverge de --confirm-target.')
+        if (writing) await lock(tx, 'Activity', ids(media), 'UPDATE')
+        const catalog = pairs(await tx.activity.findMany({
+            where: whereIds(ids(media)), select: select(['id', 'name', 'modalityId', 'origin', 'professionalId', 'mediaUrl'])
+        }))
+        const current = { media: new Map(media.map(entry => {
+            const row = catalog.get(entry.id)
+            if (row?.name !== entry.name || row.modalityId !== entry.modalityId ||
+                row.origin !== 'PADRAO' || row.professionalId !== null) {
+                throw new DemoError('Atividade padrão divergente no destino: ' + entry.id)
+            }
+            return [entry.id, { mediaUrl: row.mediaUrl }]
+        })) }
+        if (options.journal?.changes.some(row => row.group !== 'media')) throw new DemoError('O journal precisa conter apenas mídias.')
+        const changes = options.mode === 'rollback'
+            ? reversal(options.journal, {}, current, media, options.assetOrigin)
+            : mediaChanges(current, media, options.assetOrigin)
+        if (options.mode === 'apply') await options.saveJournal(changes)
+        if (writing) await persist(tx, changes)
+        return {
+            destination: target.confirmation, mode: options.mode, scope: 'h-complemento',
+            pendingOrWritten: changes.length,
+            activities: media.map(entry => ({ id: entry.id, name: entry.name,
+                status: changes.some(change => change.id === entry.id) ? 'mudança planejada' : 'inalterada' }))
+        }
     }, { isolationLevel: writing ? 'Serializable' : 'RepeatableRead', timeout: 45000 })
 }

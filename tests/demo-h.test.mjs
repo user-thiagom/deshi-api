@@ -43,8 +43,12 @@ test('os 24 modelos publicados refletem o manifesto e as fontes de mídia têm i
         assert.equal(activity.name, name)
         assert.equal(activity.modalityId, modalityId)
         assert.match(sha256, /^[a-f0-9]{64}$/)
-        assert.match(source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
-        assert.match(licenseUrl, /^https:\/\/creativecommons\.org\//)
+        assert.ok([
+            'commons.wikimedia.org', 'www.dvidshub.net', 'wger.de', 'www.flickr.com'
+        ].includes(new URL(source).hostname))
+        assert.ok([
+            'creativecommons.org', 'www.dvidshub.net', 'www.nps.gov'
+        ].includes(new URL(licenseUrl).hostname))
     }
     assert.equal(new Set(media.map(row => row.id)).size, media.length)
 })

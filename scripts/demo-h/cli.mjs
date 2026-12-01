@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { DemoError } from '../demo/catalog.mjs'
 import { identifyDemoTarget } from '../demo/database.mjs'
 import { expansionPlan, baseDate } from './plan.mjs'
-import { runExpansion } from './database.mjs'
+import { runExpansion, runMediaOnly } from './database.mjs'
 import media from '../../data/catalogo-midia-h.json' with { type: 'json' }
 
 const loopback = hostname => ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
@@ -103,14 +103,14 @@ let prisma
 try {
     const { values } = parseArgs({ options: {
         'dry-run': { type: 'boolean' }, apply: { type: 'boolean' }, rollback: { type: 'boolean' },
-        'make-backup': { type: 'boolean' }, 'asset-origin': { type: 'string' }, 'confirm-target': { type: 'string' },
+        'make-backup': { type: 'boolean' }, 'media-only': { type: 'boolean' }, 'asset-origin': { type: 'string' }, 'confirm-target': { type: 'string' },
         backup: { type: 'string' }, journal: { type: 'string' }, help: { type: 'boolean' }
     } })
     const modes = ['dry-run', 'apply', 'rollback', 'make-backup'].filter(key => values[key])
     if (modes.length > 1) throw new DemoError('Escolha um modo.')
     const mode = modes[0] ?? 'dry-run'
     if (values.help) {
-        console.log('node scripts/demo-h/cli.mjs [--dry-run|--apply|--rollback|--make-backup] --asset-origin URL --confirm-target DESTINO --backup CAMINHO --journal CAMINHO')
+        console.log('node scripts/demo-h/cli.mjs [--dry-run|--apply|--rollback|--make-backup] [--media-only] --asset-origin URL --confirm-target DESTINO --backup CAMINHO --journal CAMINHO')
     } else {
         if (!process.env.DATABASE_URL) throw new DemoError('Configure DATABASE_URL.')
         const database = new URL(process.env.DATABASE_URL)
@@ -123,7 +123,10 @@ try {
             await backupDatabase(prisma, database, values.backup, confirmTarget)
         } else {
             const assetOrigin = origins(values, database)
-            const header = { format: 'deshi-demo-h-v1', baseDate, destination: confirmTarget, assetOrigin }
+            const mediaOnly = values['media-only']
+            const selectedMedia = mediaOnly ? media.filter(row => row.batch === 'h-complemento') : media
+            const header = { format: 'deshi-demo-h-v1', baseDate, destination: confirmTarget, assetOrigin,
+                ...(mediaOnly && { scope: 'h-complemento' }) }
             const journalPath = values.journal
             let journal
             if (mode !== 'dry-run') {
@@ -135,7 +138,7 @@ try {
                     if (!equal(header, actual) || !Array.isArray(changes)) throw new DemoError('Journal incompatível com o destino ou o plano.')
                 }
                 if (mode === 'rollback' && !journal) throw new DemoError('A reversão requer o journal original.')
-                const assets = [...new Map(media.map(row => [row.file, row])).values()]
+                const assets = [...new Map(selectedMedia.map(row => [row.file, row])).values()]
                 if (mode === 'apply') for (let i = 0; i < assets.length; i += 3) {
                     await Promise.all(assets.slice(i, i + 3).map(row => verifyAsset(row, assetOrigin)))
                 }
@@ -145,9 +148,10 @@ try {
                 if (journal && !equal(changes, journal.changes)) throw new DemoError('As alterações atuais divergem do journal. Revise pelo dry-run.')
                 if (!journal) await createPrivate(journalPath, { ...header, changes })
             }
-            const result = await runExpansion(prisma, database, {
-                mode, confirmTarget, assetOrigin, journal, saveJournal
-            }, await expansionPlan(), media)
+            const options = { mode, confirmTarget, assetOrigin, journal, saveJournal }
+            const result = mediaOnly
+                ? await runMediaOnly(prisma, database, options, selectedMedia)
+                : await runExpansion(prisma, database, options, await expansionPlan(), selectedMedia)
             console.log(JSON.stringify(result, null, 2))
         }
     }

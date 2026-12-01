@@ -46,3 +46,28 @@ node scripts/demo-h/cli.mjs --rollback --asset-origin "$frontend" \
 ```
 
 Consulte um programa atualizado do Lucas, abra uma versão histórica de Força A do Pedro e confira o crawl da Camila. O relatório antigo pode mostrar uma mídia equivalente verificada quando o snapshot não a contém. Esse fallback é de apresentação e não altera o snapshot.
+
+## Complemento exclusivo de mídias
+
+Use `--media-only` para restringir a execução aos registros do lote `h-complemento` no manifesto. Esse modo só valida as atividades padrão e modifica `Activity.mediaUrl` nas linhas selecionadas com URL vazia. Valores já presentes são preservados. Utilize um journal exclusivo do complemento. O backend publicado pode continuar no build atual, pois a alteração de catálogo é executada pelo CLI local. Publique primeiro os novos arquivos e créditos do frontend.
+
+```bash
+frontend=https://deshi-web-two.vercel.app
+node scripts/demo-h/cli.mjs --media-only --dry-run --asset-origin "$frontend"
+umask 077
+pasta=$(mktemp -d "$HOME/deshi-h-midias.XXXXXXXX")
+backup="$pasta/antes-midias.dump"
+journal="$pasta/complemento.json"
+read -r -p 'Confirmação exata do dry-run: ' destino
+node scripts/demo-h/cli.mjs --make-backup --confirm-target "$destino" --backup "$backup"
+node scripts/demo-h/cli.mjs --media-only --apply --asset-origin "$frontend" \
+  --confirm-target "$destino" --backup "$backup" --journal "$journal"
+node scripts/demo-h/cli.mjs --media-only --dry-run --asset-origin "$frontend"
+```
+
+Para reverter exclusivamente o complemento autorizado, use o mesmo backup e journal.
+
+```bash
+node scripts/demo-h/cli.mjs --media-only --rollback --asset-origin "$frontend" \
+  --confirm-target "$destino" --backup "$backup" --journal "$journal"
+```
